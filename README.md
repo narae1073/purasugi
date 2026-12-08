@@ -17,7 +17,7 @@
 
 ## 폰트
 
-다섯 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
+여섯 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
 
 | 스타일 | 패밀리 이름 | 글리프 원본 | 임시 도형 | 라틴 |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | 갈고리 | Purasugi Hook Proto | `font/PurasugiHook.ufo` | `hook_glyphs.py` | Noto Sans CJK |
 | 손글씨 | Purasugi Hand Proto | `font/PurasugiHand.ufo` | `hand_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 흘림체 | Purasugi Script Proto | `font/PurasugiScript.ufo` | `script_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
+| 필기체 | Purasugi Cursive Proto | `font/PurasugiCursive.ufo` | `cursive_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 
 세리프 임시 도형은 고딕과 같은 획 뼈대를 라틴 세리프체 원리로 그린다.
 - 굵기 대비: 세로획 굵게, 가로획 가늘게. ㅇ은 좌우가 굵고 위아래가 가늘다
@@ -53,6 +54,14 @@
 - **모음은 고리로 이어진다.** ㅏ ㅓ ㅣ ㅐ ㅔ ㅜ는 기둥 아래 고리, ㅗ는 기준선 위로 솟는 고리.
   자음은 각지게 꺾여 이어지므로 흘려 써도 "고리 = 모음"이 남는다
 - ㅇ·ㅎ의 원은 바닥에서 시작해 한 바퀴 돌고 오른쪽 아래로 나간다 (영어 흘림체 o처럼)
+
+필기체는 영어 필기체(cursive)의 높이 구역을 한글에 옮긴 것이다. 좌표 단위가 몸통 높이(x-height)다.
+- 자음: 낮은 몸통 구역 안에 둥글게 (ㄱ은 n 같은 아치, ㄴ은 u의 반쪽). 고리 없음
+- ㅏ ㅓ ㅣ ㅐ ㅔ: 위로 솟은 고리 기둥(ℓ), ㅏ ㅓ의 짧은 획은 t처럼 가로로 긋는다
+- ㅜ: j처럼 기준선 아래로 내려가는 고리. ㅗ: 기준선에서 솟는 e 모양 고리. ㅡ: 가볍게 물결
+- **고리 + 위아래로 뻗는 키 = 모음**이라 둥근 글씨체에서도 자음과 구분된다
+- 거의 같은 굵기의 펜(모노라인), 16도 기울기. 흘림체처럼 글자끼리 이어진다
+- 획을 짧은 조각들로 그려 합친다. 급하게 휘는 곳에서 윤곽 안쪽이 접혀 생기는 홈을 막기 위해서다
 
 ### 정서법 (현재)
 
@@ -94,14 +103,14 @@
 ./apply.sh    # 그린 글리프로 다시 빌드하고 시스템에 반영 (열린 앱은 재시작)
 ```
 
-- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
+- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
 - 글리프 이름: `hj_g` = ㄱ 소문자, `hj_g.uc` = ㄱ 대문자 (로마자 대응표는 `font/jamo.py`)
 - 기준선: 소문자 높이 500, 대문자 높이 700 (안내선으로 표시)
 - 회색 `ref.*` 글리프는 크기 비교용 라틴 글자이며 빌드에 쓰이지 않는다.
 - 소문자 글리프에는 ㄱㅏ… 코드를 붙여 두었다. 편집기 미리보기 창에서 `ㄱㅏㄴㅏ`를 쳐서 바로 볼 수 있다.
   대문자는 `/hj_g.uc`처럼 글리프 이름으로 입력한다.
 - 글리프를 비워 두면 그 글자는 임시 도형으로 빌드된다.
-- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script]`를 실행한다.
+- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script|cursive]`를 실행한다.
 - Fontra는 `.tools/fontra`에 소스로 설치되어 있다.
 
 ### 빌드 · 미리보기
@@ -115,6 +124,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/preview.py out.png --font hook "갈고리 미리보기"
 .venv/bin/python font/preview.py out.png --font hand "손글씨 미리보기"
 .venv/bin/python font/preview.py out.png --font script "흘림체 미리보기"
+.venv/bin/python font/preview.py out.png --font cursive "필기체 미리보기"
 ```
 
 ### 시스템 전체 적용 (리눅스)
@@ -154,6 +164,8 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/hand_glyphs.py` | 손글씨 임시 글리프 (획 순서·필압·기울기·흔들림) |
 | `font/PurasugiScript.ufo` | **흘림체 글리프 원본** |
 | `font/script_glyphs.py` | 흘림체 임시 글리프 (이음 획, 모음 고리) |
+| `font/PurasugiCursive.ufo` | **필기체 글리프 원본** |
+| `font/cursive_glyphs.py` | 필기체 임시 글리프 (높이 구역, ℓ·j·e 고리) |
 | `font/build.py` | 폰트와 OpenType 규칙(GSUB) 생성 |
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
@@ -195,7 +207,7 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 - **모아쓰기 → 풀어쓰기 변환**: 붙여 넣은 기존 글을 낱자모 글로 바꿈. 문장 첫 자모는 대문자, 이미 낱자모인 글자는 그대로
 - 화면 키보드 (클릭으로 입력, Shift·Caps 포함)
 - "다른 사람에게 보이는 모습" 미리보기
-- 고딕/세리프/갈고리/손글씨/흘림체 전환
+- 고딕/세리프/갈고리/손글씨/흘림체/필기체 전환
 - 시스템 한글 입력기는 끄고(영문 상태) 쓴다
 
 ## 언어 (예정)

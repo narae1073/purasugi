@@ -67,22 +67,31 @@ def draw(jamo: str, upper: bool, pen) -> int:
     adv = round(LEAD + W + LEAD)
 
     centerlines = [HG._centerline(cmds, X, Y, rng, H) for cmds in strokes]
+    return connect_and_draw(centerlines, entry_i, exit_i, adv, base, SLANT, pen)
 
-    # 들어오는 획: (0, JOIN_Y) → 첫 획의 시작점. 나가는 획: 마지막 획의 끝점 → (adv, JOIN_Y)
+
+def connect_and_draw(centerlines, entry_i, exit_i, adv, base, slant, pen, join_y=JOIN_Y, join_width=None,
+                     body_width=None, piecewise=False):
+    """획 중심선들에 들어오는/나가는 이음 획을 붙이고, 기울여서, 펜 윤곽으로 그린다 (흘림체 공용)"""
+    join_width = join_width or _join_width
+    # 들어오는 획: (0, join_y) → 첫 획의 시작점. 나가는 획: 마지막 획의 끝점 → (adv, join_y)
     s = centerlines[entry_i][0][0]
-    e = (0.0, JOIN_Y)
+    e = (0.0, join_y)
     entry = [(e, (e[0] + 0.5 * (s[0] - e[0]), e[1]), (s[0] - 0.3 * (s[0] - e[0]), s[1] - 0.3 * (s[1] - e[1])), s)]
     l = centerlines[exit_i][-1][3]
-    x = (float(adv), JOIN_Y)
+    x = (float(adv), join_y)
     exit_ = [(l, (l[0] + 0.3 * (x[0] - l[0]), l[1] - 0.45 * (l[1] - x[1])), (x[0] - 0.45 * (x[0] - l[0]), x[1]), x)]
 
     path = pathops.Path()
-    parts = [(c, None) for c in centerlines] + [(entry, _join_width), (exit_, _join_width)]
+    parts = [(c, body_width) for c in centerlines] + [(entry, join_width), (exit_, join_width)]
     for segs, width in parts:
-        # 기울이기. 이음 높이의 점이 x=0과 x=adv에 오도록 JOIN_Y만큼 민 양을 되돌린다
-        segs = [tuple((px + (py - JOIN_Y) * SLANT, py) for px, py in sg) for sg in segs]
-        piece = pathops.Path()
-        HG._stroke_outline(segs, base, width)(piece.getPen())
-        path = pathops.op(path, pathops.simplify(piece, clockwise=False), pathops.PathOp.UNION, clockwise=False)
+        # 기울이기. 이음 높이의 점이 x=0과 x=adv에 오도록 join_y만큼 민 양을 되돌린다
+        segs = [tuple((px + (py - join_y) * slant, py) for px, py in sg) for sg in segs]
+        # piecewise: 급하게 휘는 획도 윤곽이 접히지 않게 짧은 조각들로 그려 합친다 (cursive)
+        draws = HG._stroke_pieces(segs, base, width) if piecewise else [HG._stroke_outline(segs, base, width)]
+        for d in draws:
+            piece = pathops.Path()
+            d(piece.getPen())
+            path = pathops.op(path, pathops.simplify(piece, clockwise=False), pathops.PathOp.UNION, clockwise=False)
     path.draw(pen)
     return adv

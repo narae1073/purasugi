@@ -33,6 +33,7 @@ import serif_glyphs
 import hook_glyphs
 import hand_glyphs
 import script_glyphs
+import cursive_glyphs
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,6 +72,10 @@ STYLES = {
     "script": Style("Purasugi Script Proto", "PurasugiScriptProto-Regular", ROOT / "font" / "PurasugiScript.ufo",
                     script_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                     latin_slant=script_glyphs.SLANT),
+    # 영어 필기체 모양: 둥근 자음, 위로 솟는 고리(ㅏㅓㅣㅐㅔ)·아래로 내려가는 고리(ㅜ)·e 고리(ㅗ)
+    "cursive": Style("Purasugi Cursive Proto", "PurasugiCursiveProto-Regular", ROOT / "font" / "PurasugiCursive.ufo",
+                     cursive_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
+                     latin_slant=cursive_glyphs.SLANT),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
@@ -221,6 +226,10 @@ def build(style: Style, gsub=None):
     for g, w in widths.items():
         bounds = cs[g].calcBounds(None)
         font["hmtx"].metrics[g] = (w, round(bounds[0]) if bounds else 0)
+    # 윈도우는 usWinAscent/Descent 밖을 잘라 그린다 → 실제 글리프 높이에 맞춘다 (필기체 고리가 아래로 깊음)
+    ys = [b for g in widths if (b := cs[g].calcBounds(None))]
+    font["OS/2"].usWinAscent = max(1000, round(max(b[3] for b in ys)))
+    font["OS/2"].usWinDescent = max(300, round(-min(b[1] for b in ys)))
     font["OS/2"].recalcUnicodeRanges(font)
     font["OS/2"].recalcCodePageRanges(font)
 

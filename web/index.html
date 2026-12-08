@@ -11,6 +11,7 @@
   @font-face { font-family: "PurasugiHook"; src: url("PurasugiHookProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiHand"; src: url("PurasugiHandProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiScript"; src: url("PurasugiScriptProto.otf") format("opentype"); }
+  @font-face { font-family: "PurasugiCursive"; src: url("PurasugiCursiveProto.otf") format("opentype"); }
   /* 비교용 일반 한글 폰트. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않음 */
   @font-face { font-family: "PlainKorean"; src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular"),
     local("Noto Sans KR"), local("Malgun Gothic"), local("Apple SD Gothic Neo"); }
@@ -50,6 +51,8 @@
   body.hand .key .j { font-family: "PurasugiHand"; }
   body.script textarea { font-family: "PurasugiScript", sans-serif; }
   body.script .key .j { font-family: "PurasugiScript"; }
+  body.cursive textarea { font-family: "PurasugiCursive", sans-serif; }
+  body.cursive .key .j { font-family: "PurasugiCursive"; }
   select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--panel); color: var(--fg); }
   h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 0 6px; }
@@ -80,7 +83,7 @@
   <div class="bar">
     <button id="modebtn" title="한/영 키(오른쪽 Alt), Ctrl+Space로도 바뀝니다"></button>
     <button id="convert" title="선택한 부분(없으면 전체)의 모아쓰기 음절을 낱자모로 바꿈">모아쓰기 → 풀어쓰기 변환</button>
-    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option></select>
+    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option><option value="cursive">필기체</option></select>
     <button id="copy">복사</button>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
@@ -382,6 +385,7 @@ function applyOptions() {
   document.body.classList.toggle("hook", styleSel.value === "hook");
   document.body.classList.toggle("hand", styleSel.value === "hand");
   document.body.classList.toggle("script", styleSel.value === "script");
+  document.body.classList.toggle("cursive", styleSel.value === "cursive");
   updateCaret();
 }
 styleSel.onchange = () => { applyOptions(); ed.focus(); };

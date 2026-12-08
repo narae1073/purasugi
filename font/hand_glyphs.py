@@ -60,9 +60,9 @@ SHAPES = {
 
 
 # ---------- 중심선: 명령 → 3차 베지어 조각들 (font 단위) ----------
-def _centerline(cmds, X, Y, rng, unit):
+def _centerline(cmds, X, Y, rng, unit, corner=CORNER, wobble=WOBBLE, bow=BOW):
     """흔들림·휨·꺾임 둥글리기를 적용해 [(p0,p1,p2,p3), ...] 로 만든다"""
-    jit = lambda: rng.uniform(-WOBBLE, WOBBLE) * unit
+    jit = lambda: rng.uniform(-wobble, wobble) * unit
     if cmds[0][0] in ("O", "Ocw"):
         _, cx, cy, r = cmds[0]
         c = (X(cx) + jit(), Y(cy) + jit())
@@ -91,8 +91,8 @@ def _centerline(cmds, X, Y, rng, unit):
         else:  # 직선 → 살짝 휜 곡선
             dx, dy = b[0] - a[0], b[1] - a[1]
             L = math.hypot(dx, dy) or 1
-            bow = rng.uniform(-BOW, BOW) * L
-            nx, ny = -dy / L * bow, dx / L * bow
+            bow_d = rng.uniform(-bow, bow) * L
+            nx, ny = -dy / L * bow_d, dx / L * bow_d
             segs.append([a, (a[0] + dx / 3 + nx, a[1] + dy / 3 + ny), (a[0] + 2 * dx / 3 + nx, a[1] + 2 * dy / 3 + ny), b])
 
     # 직선-직선 꺾임을 둥글린다: 꺾이는 점 앞뒤를 잘라 작은 곡선으로 잇는다
@@ -100,13 +100,13 @@ def _centerline(cmds, X, Y, rng, unit):
     for i, s in enumerate(segs):
         if out and kinds[i][0] == "L" and kinds[i - 1][0] == "L":
             prev = out[-1]
-            r = min(CORNER * unit, _len(prev) * 0.35, _len(s) * 0.35)
+            r = min(corner * unit, _len(prev) * 0.35, _len(s) * 0.35)
             p_cut = _point_back(prev, r)
             s_cut = _point_fwd(s, r)
-            corner = s[0]
+            vertex = s[0]
             prev[3] = p_cut
             prev[2] = _lerp(prev[2], p_cut, 0.5)
-            out.append([p_cut, _lerp(p_cut, corner, 0.6), _lerp(s_cut, corner, 0.6), s_cut])
+            out.append([p_cut, _lerp(p_cut, vertex, 0.6), _lerp(s_cut, vertex, 0.6), s_cut])
             s = [s_cut, _lerp(s[1], s_cut, 0.3), s[2], s[3]]
         out.append(list(s))
     return [tuple(s) for s in out]
@@ -151,14 +151,19 @@ def _unit(v):
     return (v[0] / L, v[1] / L)
 
 
-def _stroke_outline(segs, base, width=None):
+def _stroke_outline(segs, base, width=None, caps=None):
+    """caps=None이면 한 덩어리 윤곽(조각마다 4개로 나눔, 양 끝 둥글게).
+    caps=(시작, 끝)이면 받은 조각을 더 나누지 않고, 각 끝을 둥글게 할지 평평하게 할지 정한다 (_stroke_pieces용)"""
     width = width or _width
-    # 잘게 나눈다 (조각마다 4개)
-    pieces = []
-    for s in segs:
-        a, b = _split(s)
-        for h in (a, b):
-            pieces.extend(_split(h))
+    if caps is None:
+        pieces = []
+        for s in segs:
+            a, b = _split(s)
+            for h in (a, b):
+                pieces.extend(_split(h))
+        caps = (True, True)
+    else:
+        pieces = list(segs)
     lens = [_len(p) for p in pieces]
     total = sum(lens) or 1
     left, right, acc = [], [], 0.0
@@ -185,12 +190,53 @@ def _stroke_outline(segs, base, width=None):
         pen.moveTo(left[0][0])
         for _, a, b, c in left:                      # 왼쪽 가장자리: 시작 → 끝
             pen.curveTo(a, b, c)
-        _cap(pen, end, last_t, last_d)               # 끝 둥근 마무리 (왼쪽 → 오른쪽)
+        if caps[1]:
+            _cap(pen, end, last_t, last_d)           # 끝 둥근 마무리 (왼쪽 → 오른쪽)
+        else:
+            pen.lineTo(right[-1][3])
         for r0, r1, r2, _ in reversed(right):        # 오른쪽 가장자리: 끝 → 시작 (조각을 뒤집어서)
             pen.curveTo(r2, r1, r0)
-        _cap(pen, start, (-first_t[0], -first_t[1]), first_d)   # 시작 둥근 마무리
+        if caps[0]:
+            _cap(pen, start, (-first_t[0], -first_t[1]), first_d)   # 시작 둥근 마무리
         pen.closePath()
     return draw
+
+
+def _stroke_pieces(segs, base, width=None, splits=3):
+    """_stroke_outline과 같은 획을, 짧은 조각 여러 개의 윤곽으로 나눠 그린다 (그리는 함수들의 목록).
+
+    한 덩어리 윤곽은 곡선이 펜 굵기의 절반보다 급하게 휘는 곳에서 안쪽 가장자리가 접혀
+    작은 홈·쐐기가 생긴다. 조각을 짧게(거의 직선) 하면 접힐 수 없고, 조각들을 합치면 매끄럽다.
+    조각 사이 이음매에는 원을 하나씩 놓아 방향이 꺾이는 곳의 바깥쪽 틈을 메운다."""
+    width = width or _width
+    pieces = [s for s in segs]
+    for _ in range(splits):
+        pieces = [h for p in pieces for h in _split(p)]
+    lens = [_len(p) for p in pieces]
+    total = sum(lens) or 1
+    draws, acc = [], 0.0
+    for i, (p, L) in enumerate(zip(pieces, lens)):
+        s0, s1 = acc / total, (acc + L) / total
+        acc += L
+        first, last = i == 0, i == len(pieces) - 1
+        span = lambda s, s0=s0, s1=s1: s0 + (s1 - s0) * s     # 조각 안의 위치 → 획 전체 위치
+        w = lambda s, b, span=span: width(span(s), b)
+        draws.append(_stroke_outline([p], base, w, caps=(first, last)))
+        if not last:   # 이음매 원
+            r = width(s1, base) / 2
+            draws.append(lambda pen, c=p[3], r=r: _circle(pen, c, r))
+    return draws
+
+
+def _circle(pen, c, r):
+    x, y = c
+    k = 0.5523 * r
+    pen.moveTo((x + r, y))
+    pen.curveTo((x + r, y + k), (x + k, y + r), (x, y + r))
+    pen.curveTo((x - k, y + r), (x - r, y + k), (x - r, y))
+    pen.curveTo((x - r, y - k), (x - k, y - r), (x, y - r))
+    pen.curveTo((x + k, y - r), (x + r, y - k), (x + r, y))
+    pen.closePath()
 
 
 def _cap(pen, c, t, r):
