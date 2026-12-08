@@ -19,6 +19,10 @@ UPPER_H = 728      # 대문자 높이 (cap height)
 ASCENDER = 805     # b d h k l 높이
 DESCENDER = 260    # p q g 깊이
 
+# 굵기
+STEM = {True: 88, False: 82}       # 굵은 획 (Noto Serif 실측: 대문자 88, 소문자 82)
+HAIR = {True: 34, False: 32}       # 가는 획 (Noto Serif 실측: 33–35)
+
 # 소문자는 라틴처럼 위아래 공간도 쓴다. 원칙은 '키 = 모음':
 #   위로 솟음  : ㅏ ㅓ ㅣ ㅐ ㅔ 기둥(l·b·d처럼), ㅗ 꼭지, ㅊ·ㅎ 꼭지(i의 점·t 머리처럼)
 #   아래로 내려감: ㅜ 꼭지(p·q처럼)
@@ -27,7 +31,10 @@ DESCENDER = 260    # p q g 깊이
 L, O, A, D, TK = "l", "o", "A", "D", "TK"
 # 세로 모음 폭은 세리프 전용 (고딕 SHAPES보다 넓게). 세리프 받침이 양옆으로 나가서 좁으면 기둥끼리 붙어 보인다.
 # ㅔ는 첫 기둥을 왼쪽으로 옮겨 두 기둥 사이 빈 공간을 확보한다.
-# bar: 짧은 가로획의 높이. 소문자는 x-height(1)에 두어 ㄱ·ㄷ의 윗획과 같은 선에 오게 한다 (t의 가로획처럼).
+# bar: 짧은 가로획의 높이. 소문자는 x-height 선에 두어 ㄱ·ㄷ의 윗획과 같은 선에 오게 한다 (t의 가로획처럼).
+# 다만 수학적으로 같은 높이면 위로 솟는 기둥 옆에 붙은 가로획이 조금 높아 보여서(착시),
+# BAR_DROP만큼 내려 눈으로 보기에 나란하게 맞춘다 (시각 보정, 가로획 두께 32의 1/4).
+BAR_DROP = 8
 def _vowels(top, bar):
     return {
         "ㅏ": (0.6, [(L, 0, 0, 0, top), (L, 0, bar, 1, bar)]),
@@ -39,7 +46,7 @@ def _vowels(top, bar):
 
 UPPER_SHAPES = _vowels(1, .5)
 LOWER_SHAPES = {
-    **_vowels(A, 1),
+    **_vowels(A, 1 - BAR_DROP / (LOWER_H - HAIR[False])),
     "ㅣ": (0.0, [(L, 0, 0, 0, A)]),
     "ㅗ": (0.9, [(L, 0, 0, 1, 0), (L, .5, 0, .5, A)]),
     "ㅜ": (0.9, [(L, 0, 1, 1, 1), (L, .5, 1, .5, D)]),
@@ -48,8 +55,6 @@ LOWER_SHAPES = {
 }
 
 # 굵기 (대문자, 소문자)
-STEM = {True: 88, False: 82}       # 굵은 획 (Noto Serif 실측: 대문자 88, 소문자 82)
-HAIR = {True: 34, False: 32}       # 가는 획 (Noto Serif 실측: 33–35)
 SIDEBEARING = {True: 55, False: 45}
 EPS = 1e-6
 
