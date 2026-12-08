@@ -38,6 +38,8 @@ def main():
         Guideline(y=G.LOWER_H / 2, name="소문자 중간"),
         Guideline(y=G.UPPER_H / 2, name="대문자 중간"),
     ]
+    if hasattr(G, "ASCENDER"):
+        info.guidelines += [Guideline(y=G.ASCENDER, name="어센더"), Guideline(y=-G.DESCENDER, name="디센더")]
 
     compat = {chr(cp): cp for cp in J.COMPAT_JAMO}
     order = []

@@ -11,7 +11,31 @@ import math
 
 import pathops
 
-from placeholder_glyphs import SHAPES, UPPER_H, LOWER_H, _ellipse
+from placeholder_glyphs import SHAPES, _ellipse
+
+# 높이 구역: Noto Serif 실측값에 맞춤 (함께 쓰는 라틴과 같은 크기로 보이도록)
+LOWER_H = 516      # 소문자 몸통 (x-height)
+UPPER_H = 728      # 대문자 높이 (cap height)
+ASCENDER = 805     # b d h k l 높이
+DESCENDER = 260    # p q g 깊이
+
+# 소문자는 라틴처럼 위아래 공간도 쓴다. 원칙은 '키 = 모음':
+#   위로 솟음  : ㅏ ㅓ ㅣ ㅐ ㅔ 기둥(l·b·d처럼), ㅗ 꼭지, ㅊ·ㅎ 꼭지(i의 점·t 머리처럼)
+#   아래로 내려감: ㅜ 꼭지(p·q처럼)
+#   몸통 안    : 나머지 자음과 ㅡ.  ㄱ·ㅋ은 일부러 내리지 않는다 — 내려가면 ㅜ와 윤곽이 같아짐
+# 좌표의 "A"·"D"·"TK"는 그리는 시점에 위 높이로 바뀐다 (A=어센더, D=디센더, TK=꼭지 끝)
+L, O, A, D, TK = "l", "o", "A", "D", "TK"
+LOWER_SHAPES = {
+    "ㅏ": (0.45, [(L, 0, 0, 0, A), (L, 0, .5, 1, .5)]),
+    "ㅓ": (0.45, [(L, 1, 0, 1, A), (L, 0, .5, 1, .5)]),
+    "ㅣ": (0.0, [(L, 0, 0, 0, A)]),
+    "ㅐ": (0.5, [(L, 0, 0, 0, A), (L, 0, .5, 1, .5), (L, 1, 0, 1, A)]),
+    "ㅔ": (0.6, [(L, 0, .5, .55, .5), (L, .55, 0, .55, A), (L, 1, 0, 1, A)]),
+    "ㅗ": (0.9, [(L, 0, 0, 1, 0), (L, .5, 0, .5, A)]),
+    "ㅜ": (0.9, [(L, 0, 1, 1, 1), (L, .5, 1, .5, D)]),
+    "ㅊ": (0.85, [(L, .5, TK, .5, 1), (L, 0, 1, 1, 1), (L, .5, 1, 0, 0), (L, .5, 1, 1, 0)]),
+    "ㅎ": (0.85, [(L, .5, TK, .5, 1), (L, .1, 1, .9, 1), (O, .5, .4, .4)]),
+}
 
 # 굵기 (대문자, 소문자)
 STEM = {True: 88, False: 82}       # 굵은 획 (Noto Serif 실측: 대문자 88, 소문자 82)
@@ -80,7 +104,7 @@ def _beak(pen, x_end, y_edge, outward, down, length, width):
 
 
 def draw(jamo: str, upper: bool, pen) -> int:
-    wf, strokes = SHAPES[jamo]
+    wf, strokes = SHAPES[jamo] if upper else LOWER_SHAPES.get(jamo, SHAPES[jamo])
     H = UPPER_H if upper else LOWER_H
     T, t = STEM[upper], HAIR[upper]
     W = max(wf * H, T)
@@ -89,6 +113,11 @@ def draw(jamo: str, upper: bool, pen) -> int:
 
     def X(u): return T / 2 + u * (W - T)
     def Y(v): return t / 2 + v * (H - t)
+
+    # "A"·"D"·"TK" → 세로획 끝 가장자리가 정확히 그 높이에 오는 v 값
+    edge_v = {"A": (ASCENDER - t) / (H - t), "D": -DESCENDER / (H - t),
+              "TK": (H + (ASCENDER - H) * 0.6 - t) / (H - t)}
+    strokes = [tuple(edge_v.get(c, c) if isinstance(c, str) and c in edge_v else c for c in st) for st in strokes]
 
     path = pathops.Path()
     pp = path.getPen()
