@@ -8,6 +8,7 @@
 <style>
   @font-face { font-family: "Purasugi"; src: url("PurasugiProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiSerif"; src: url("PurasugiSerifProto.otf") format("opentype"); }
+  @font-face { font-family: "PurasugiSerifEdit"; src: url("PurasugiSerifEditProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiHook"; src: url("PurasugiHookProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiHand"; src: url("PurasugiHandProto.otf") format("opentype"); }
   @font-face { font-family: "PurasugiScript"; src: url("PurasugiScriptProto.otf") format("opentype"); }
@@ -45,6 +46,8 @@
   @keyframes blink { 50% { opacity: 0; } }
   body.serif textarea { font-family: "PurasugiSerif", serif; }
   body.serif .key .j { font-family: "PurasugiSerif"; }
+  body.serifedit textarea { font-family: "PurasugiSerifEdit", serif; }
+  body.serifedit .key .j { font-family: "PurasugiSerifEdit"; }
   body.hook textarea { font-family: "PurasugiHook", sans-serif; }
   body.hook .key .j { font-family: "PurasugiHook"; }
   body.hand textarea { font-family: "PurasugiHand", sans-serif; }
@@ -83,7 +86,7 @@
   <div class="bar">
     <button id="modebtn" title="한/영 키(오른쪽 Alt), Ctrl+Space로도 바뀝니다"></button>
     <button id="convert" title="선택한 부분(없으면 전체)의 모아쓰기 음절을 낱자모로 바꿈">모아쓰기 → 풀어쓰기 변환</button>
-    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option><option value="cursive">필기체</option></select>
+    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="serifedit">세리프 (손편집)</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option><option value="cursive">필기체</option></select>
     <button id="copy">복사</button>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
@@ -382,6 +385,7 @@ document.getElementById("convert").onclick = () => {
 const styleSel = document.getElementById("style");
 function applyOptions() {
   document.body.classList.toggle("serif", styleSel.value === "serif");
+  document.body.classList.toggle("serifedit", styleSel.value === "serifedit");
   document.body.classList.toggle("hook", styleSel.value === "hook");
   document.body.classList.toggle("hand", styleSel.value === "hand");
   document.body.classList.toggle("script", styleSel.value === "script");

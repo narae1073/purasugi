@@ -23,10 +23,14 @@
 |---|---|---|---|---|
 | 고딕 | Purasugi Proto | `font/Purasugi.ufo` | `placeholder_glyphs.py` (같은 굵기의 직선·원) | Noto Sans CJK |
 | 세리프 | Purasugi Serif Proto | `font/PurasugiSerif.ufo` | `serif_glyphs.py` | Noto Serif CJK |
+| 세리프 손편집 | Purasugi Serif Edit Proto | `font/PurasugiSerifEdit.ufo` | `serif_glyphs.py` | Noto Serif CJK |
 | 갈고리 | Purasugi Hook Proto | `font/PurasugiHook.ufo` | `hook_glyphs.py` | Noto Sans CJK |
 | 손글씨 | Purasugi Hand Proto | `font/PurasugiHand.ufo` | `hand_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 흘림체 | Purasugi Script Proto | `font/PurasugiScript.ufo` | `script_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 필기체 | Purasugi Cursive Proto | `font/PurasugiCursive.ufo` | `cursive_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
+
+세리프 손편집본은 세리프 UFO를 복사해 둔 것으로, Fontra로만 고친다. `make_template.py`로 다시 만들지 않으므로
+`serif_glyphs.py`를 바꿔도 이 파일은 그대로다 (빈 글리프만 임시 도형으로 채워짐).
 
 세리프 임시 도형은 고딕과 같은 획 뼈대를 라틴 세리프체 원리로 그린다.
 - 굵기 대비: 세로획 굵게, 가로획 가늘게. ㅇ은 좌우가 굵고 위아래가 가늘다
@@ -111,7 +115,7 @@
 ./apply.sh    # 그린 글리프로 다시 빌드하고 시스템에 반영 (열린 앱은 재시작)
 ```
 
-- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
+- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiSerifEdit.ufo`(세리프 손편집), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
 - 글리프 이름: `hj_g` = ㄱ 소문자, `hj_g.uc` = ㄱ 대문자 (로마자 대응표는 `font/jamo.py`)
 - 기준선: 소문자 높이 500, 대문자 높이 700 (안내선으로 표시)
 - 회색 `ref.*` 글리프는 크기 비교용 라틴 글자이며 빌드에 쓰이지 않는다.
@@ -165,6 +169,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/make_template.py` | UFO 템플릿 생성 |
 | `font/PurasugiSerif.ufo` | **세리프 글리프 원본** |
 | `font/placeholder_glyphs.py` | 고딕 임시 글리프 + 획 뼈대(`SHAPES`) |
+| `font/PurasugiSerifEdit.ufo` | **세리프 손편집본** (세리프 UFO 복사본, 편집기로만 고침) |
 | `font/serif_glyphs.py` | 세리프 임시 글리프 (같은 뼈대를 세리프로) |
 | `font/PurasugiHook.ufo` | **갈고리 글리프 원본** |
 | `font/hook_glyphs.py` | 갈고리 임시 글리프 (자음은 고딕, 모음은 원호 갈고리) |

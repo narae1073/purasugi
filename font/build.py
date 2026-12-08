@@ -61,6 +61,10 @@ STYLES = {
                   placeholder_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
     "serif": Style("Purasugi Serif Proto", "PurasugiSerifProto-Regular", ROOT / "font" / "PurasugiSerif.ufo",
                    serif_glyphs, (NOTO / "NotoSerifCJK-Regular.ttc", "Noto Serif CJK KR")),
+    # 세리프 손편집본: PurasugiSerif.ufo를 복사해 편집기로만 고친다 (make_template.py로 다시 만들지 않음)
+    "serifedit": Style("Purasugi Serif Edit Proto", "PurasugiSerifEditProto-Regular",
+                       ROOT / "font" / "PurasugiSerifEdit.ufo",
+                       serif_glyphs, (NOTO / "NotoSerifCJK-Regular.ttc", "Noto Serif CJK KR")),
     # 갈고리: 모음 기둥 끝이 왼쪽으로 감김 — 흘려 써도 모음이 ㄱ·ㄴ과 헷갈리지 않게
     "hook": Style("Purasugi Hook Proto", "PurasugiHookProto-Regular", ROOT / "font" / "PurasugiHook.ufo",
                   hook_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
