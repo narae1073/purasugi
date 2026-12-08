@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_eu" format="2">
+  <advance width="620"/>
+  <unicode hex="3161"/>
+  <outline>
+    <contour>
+      <point x="95.0" y="290.0" type="line" smooth="yes"/>
+      <point x="72.90800094604492" y="290.0"/>
+      <point x="55.0" y="272.0920104980469"/>
+      <point x="55.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="55.0" y="227.9080047607422"/>
+      <point x="72.90800094604492" y="210.0"/>
+      <point x="95.0" y="210.0" type="curve" smooth="yes"/>
+      <point x="525.0" y="210.0" type="line" smooth="yes"/>
+      <point x="547.0920104980469" y="210.0"/>
+      <point x="565.0" y="227.9080047607422"/>
+      <point x="565.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="565.0" y="272.0920104980469"/>
+      <point x="547.0920104980469" y="290.0"/>
+      <point x="525.0" y="290.0" type="curve" smooth="yes"/>
+    </contour>
+  </outline>
+</glyph>

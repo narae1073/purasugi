@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_j" format="2">
+  <advance width="535"/>
+  <unicode hex="3148"/>
+  <outline>
+    <contour>
+      <point x="55.0" y="420.0" type="line"/>
+      <point x="480.0" y="420.0" type="line"/>
+      <point x="480.0" y="500.0" type="line"/>
+      <point x="55.0" y="500.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="230.4992072648619" y="475.1967541590746" type="line"/>
+      <point x="57.99920726486189" y="55.19675415907458" type="line"/>
+      <point x="132.0007927351381" y="24.80324584092542" type="line"/>
+      <point x="304.50079273513813" y="444.8032458409254" type="line"/>
+    </contour>
+    <contour>
+      <point x="230.4992072648619" y="444.8032458409254" type="line"/>
+      <point x="402.99920726486187" y="24.80324584092542" type="line"/>
+      <point x="477.00079273513813" y="55.19675415907458" type="line"/>
+      <point x="304.50079273513813" y="475.1967541590746" type="line"/>
+    </contour>
+  </outline>
+</glyph>

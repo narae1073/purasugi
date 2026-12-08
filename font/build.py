@@ -30,6 +30,7 @@ import ufoLib2
 import jamo as J
 import placeholder_glyphs
 import serif_glyphs
+import hook_glyphs
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTO = Path("/usr/share/fonts/noto-cjk")
@@ -55,6 +56,9 @@ STYLES = {
                   placeholder_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
     "serif": Style("Purasugi Serif Proto", "PurasugiSerifProto-Regular", ROOT / "font" / "PurasugiSerif.ufo",
                    serif_glyphs, (NOTO / "NotoSerifCJK-Regular.ttc", "Noto Serif CJK KR")),
+    # 갈고리: 모음 기둥 끝이 왼쪽으로 감김 — 흘려 써도 모음이 ㄱ·ㄴ과 헷갈리지 않게
+    "hook": Style("Purasugi Hook Proto", "PurasugiHookProto-Regular", ROOT / "font" / "PurasugiHook.ufo",
+                  hook_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]

@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_ch" format="2">
+  <advance width="535"/>
+  <unicode hex="314A"/>
+  <outline>
+    <contour>
+      <point x="227.5" y="500.0" type="line"/>
+      <point x="227.5" y="336.0" type="line"/>
+      <point x="307.5" y="336.0" type="line"/>
+      <point x="307.5" y="500.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="55.0" y="336.0" type="line"/>
+      <point x="480.0" y="336.0" type="line"/>
+      <point x="480.0" y="416.0" type="line"/>
+      <point x="55.0" y="416.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="231.91557474179072" y="394.26878975309853" type="line"/>
+      <point x="59.41557474179072" y="58.26878975309852" type="line"/>
+      <point x="130.58442525820928" y="21.731210246901483" type="line"/>
+      <point x="303.0844252582093" y="357.73121024690147" type="line"/>
+    </contour>
+    <contour>
+      <point x="231.91557474179072" y="357.73121024690147" type="line"/>
+      <point x="404.4155747417907" y="21.731210246901483" type="line"/>
+      <point x="475.5844252582093" y="58.26878975309852" type="line"/>
+      <point x="303.0844252582093" y="394.26878975309853" type="line"/>
+    </contour>
+  </outline>
+</glyph>
