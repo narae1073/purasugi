@@ -25,12 +25,21 @@ DESCENDER = 260    # p q g 깊이
 #   몸통 안    : 나머지 자음과 ㅡ.  ㄱ·ㅋ은 일부러 내리지 않는다 — 내려가면 ㅜ와 윤곽이 같아짐
 # 좌표의 "A"·"D"·"TK"는 그리는 시점에 위 높이로 바뀐다 (A=어센더, D=디센더, TK=꼭지 끝)
 L, O, A, D, TK = "l", "o", "A", "D", "TK"
+# 세로 모음 폭은 세리프 전용 (고딕 SHAPES보다 넓게). 세리프 받침이 양옆으로 나가서 좁으면 기둥끼리 붙어 보인다.
+# ㅔ는 첫 기둥을 왼쪽으로 옮겨 두 기둥 사이 빈 공간을 확보한다.
+def _vowels(top):
+    return {
+        "ㅏ": (0.6, [(L, 0, 0, 0, top), (L, 0, .5, 1, .5)]),
+        "ㅓ": (0.6, [(L, 1, 0, 1, top), (L, 0, .5, 1, .5)]),
+        "ㅐ": (0.8, [(L, 0, 0, 0, top), (L, 0, .5, 1, .5), (L, 1, 0, 1, top)]),
+        "ㅔ": (1.0, [(L, 0, .5, .4, .5), (L, .4, 0, .4, top), (L, 1, 0, 1, top)]),
+    }
+
+
+UPPER_SHAPES = _vowels(1)
 LOWER_SHAPES = {
-    "ㅏ": (0.45, [(L, 0, 0, 0, A), (L, 0, .5, 1, .5)]),
-    "ㅓ": (0.45, [(L, 1, 0, 1, A), (L, 0, .5, 1, .5)]),
+    **_vowels(A),
     "ㅣ": (0.0, [(L, 0, 0, 0, A)]),
-    "ㅐ": (0.5, [(L, 0, 0, 0, A), (L, 0, .5, 1, .5), (L, 1, 0, 1, A)]),
-    "ㅔ": (0.6, [(L, 0, .5, .55, .5), (L, .55, 0, .55, A), (L, 1, 0, 1, A)]),
     "ㅗ": (0.9, [(L, 0, 0, 1, 0), (L, .5, 0, .5, A)]),
     "ㅜ": (0.9, [(L, 0, 1, 1, 1), (L, .5, 1, .5, D)]),
     "ㅊ": (0.85, [(L, .5, TK, .5, 1), (L, 0, 1, 1, 1), (L, .5, 1, 0, 0), (L, .5, 1, 1, 0)]),
@@ -104,7 +113,7 @@ def _beak(pen, x_end, y_edge, outward, down, length, width):
 
 
 def draw(jamo: str, upper: bool, pen) -> int:
-    wf, strokes = SHAPES[jamo] if upper else LOWER_SHAPES.get(jamo, SHAPES[jamo])
+    wf, strokes = (UPPER_SHAPES if upper else LOWER_SHAPES).get(jamo, SHAPES[jamo])
     H = UPPER_H if upper else LOWER_H
     T, t = STEM[upper], HAIR[upper]
     W = max(wf * H, T)
