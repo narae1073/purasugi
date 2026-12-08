@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_ch.uc" format="2">
+  <advance width="735"/>
+  <outline>
+    <contour>
+      <point x="327.5" y="700.0" type="line"/>
+      <point x="327.5" y="496.0" type="line"/>
+      <point x="407.5" y="496.0" type="line"/>
+      <point x="407.5" y="700.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="70.0" y="496.0" type="line"/>
+      <point x="665.0" y="496.0" type="line"/>
+      <point x="665.0" y="576.0" type="line"/>
+      <point x="70.0" y="576.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="331.99903114945494" y="554.4304424980148" type="line"/>
+      <point x="74.49903114945496" y="58.43044249801481" type="line"/>
+      <point x="145.50096885054504" y="21.569557501985184" type="line"/>
+      <point x="403.00096885054506" y="517.5695575019852" type="line"/>
+    </contour>
+    <contour>
+      <point x="331.99903114945494" y="517.5695575019852" type="line"/>
+      <point x="589.4990311494549" y="21.569557501985184" type="line"/>
+      <point x="660.5009688505451" y="58.43044249801481" type="line"/>
+      <point x="403.00096885054506" y="554.4304424980148" type="line"/>
+    </contour>
+  </outline>
+</glyph>

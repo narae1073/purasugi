@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_ye.uc" format="2">
+  <advance width="560"/>
+  <outline>
+    <contour>
+      <point x="70.0" y="204.60000000000002" type="line"/>
+      <point x="337.0" y="204.60000000000002" type="line"/>
+      <point x="337.0" y="284.6" type="line"/>
+      <point x="70.0" y="284.6" type="line"/>
+    </contour>
+    <contour>
+      <point x="70.0" y="415.40000000000003" type="line"/>
+      <point x="337.0" y="415.40000000000003" type="line"/>
+      <point x="337.0" y="495.40000000000003" type="line"/>
+      <point x="70.0" y="495.40000000000003" type="line"/>
+    </contour>
+    <contour>
+      <point x="337.0" y="0.0" type="line"/>
+      <point x="337.0" y="700.0" type="line"/>
+      <point x="257.0" y="700.0" type="line"/>
+      <point x="257.0" y="0.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="490.0" y="0.0" type="line"/>
+      <point x="490.0" y="700.0" type="line"/>
+      <point x="410.0" y="700.0" type="line"/>
+      <point x="410.0" y="0.0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

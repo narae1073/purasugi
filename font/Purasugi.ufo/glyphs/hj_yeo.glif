@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_yeo" format="2">
+  <advance width="335"/>
+  <unicode hex="3155"/>
+  <outline>
+    <contour>
+      <point x="280.0" y="0.0" type="line"/>
+      <point x="280.0" y="500.0" type="line"/>
+      <point x="200.0" y="500.0" type="line"/>
+      <point x="200.0" y="0.0" type="line"/>
+    </contour>
+    <contour>
+      <point x="55.0" y="138.6" type="line"/>
+      <point x="280.0" y="138.6" type="line"/>
+      <point x="280.0" y="218.6" type="line"/>
+      <point x="55.0" y="218.6" type="line"/>
+    </contour>
+    <contour>
+      <point x="55.0" y="281.40000000000003" type="line"/>
+      <point x="280.0" y="281.40000000000003" type="line"/>
+      <point x="280.0" y="361.40000000000003" type="line"/>
+      <point x="55.0" y="361.40000000000003" type="line"/>
+    </contour>
+  </outline>
+</glyph>
