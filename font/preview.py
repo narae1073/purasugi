@@ -1,7 +1,7 @@
 """HarfBuzz로 텍스트를 조판해 PNG로 렌더링.
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
-    옵션:  --features ss02,-calt     (기능 켜기/끄기)
+    옵션:  --features -calt     (기능 켜기/끄기)
            --font serif              (sans | serif | .otf 경로)
 """
 import argparse

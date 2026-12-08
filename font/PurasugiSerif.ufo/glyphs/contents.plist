@@ -62,10 +62,6 @@
     <string>hj_n.glif</string>
     <key>hj_n.uc</key>
     <string>hj_n.uc.glif</string>
-    <key>hj_ng</key>
-    <string>hj_ng.glif</string>
-    <key>hj_ng.uc</key>
-    <string>hj_ng.uc.glif</string>
     <key>hj_o</key>
     <string>hj_o.glif</string>
     <key>hj_o.uc</key>
@@ -90,30 +86,10 @@
     <string>hj_u.glif</string>
     <key>hj_u.uc</key>
     <string>hj_u.uc.glif</string>
-    <key>hj_ya</key>
-    <string>hj_ya.glif</string>
-    <key>hj_ya.uc</key>
-    <string>hj_ya.uc.glif</string>
-    <key>hj_yae</key>
-    <string>hj_yae.glif</string>
-    <key>hj_yae.uc</key>
-    <string>hj_yae.uc.glif</string>
-    <key>hj_ye</key>
-    <string>hj_ye.glif</string>
-    <key>hj_ye.uc</key>
-    <string>hj_ye.uc.glif</string>
-    <key>hj_yeo</key>
-    <string>hj_yeo.glif</string>
-    <key>hj_yeo.uc</key>
-    <string>hj_yeo.uc.glif</string>
-    <key>hj_yo</key>
-    <string>hj_yo.glif</string>
-    <key>hj_yo.uc</key>
-    <string>hj_yo.uc.glif</string>
-    <key>hj_yu</key>
-    <string>hj_yu.glif</string>
-    <key>hj_yu.uc</key>
-    <string>hj_yu.uc.glif</string>
+    <key>hj_y</key>
+    <string>hj_y.glif</string>
+    <key>hj_y.uc</key>
+    <string>hj_y.uc.glif</string>
     <key>ref.A</key>
     <string>ref.A_.glif</string>
     <key>ref.B</key>

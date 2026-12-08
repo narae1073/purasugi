@@ -11,7 +11,7 @@
       <string>hj_m</string>
       <string>hj_b</string>
       <string>hj_s</string>
-      <string>hj_ng</string>
+      <string>hj_y</string>
       <string>hj_j</string>
       <string>hj_ch</string>
       <string>hj_k</string>
@@ -19,19 +19,13 @@
       <string>hj_p</string>
       <string>hj_h</string>
       <string>hj_a</string>
-      <string>hj_ya</string>
       <string>hj_eo</string>
-      <string>hj_yeo</string>
       <string>hj_o</string>
-      <string>hj_yo</string>
       <string>hj_u</string>
-      <string>hj_yu</string>
       <string>hj_eu</string>
       <string>hj_i</string>
       <string>hj_ae</string>
-      <string>hj_yae</string>
       <string>hj_e</string>
-      <string>hj_ye</string>
       <string>hj_g.uc</string>
       <string>hj_n.uc</string>
       <string>hj_d.uc</string>
@@ -39,7 +33,7 @@
       <string>hj_m.uc</string>
       <string>hj_b.uc</string>
       <string>hj_s.uc</string>
-      <string>hj_ng.uc</string>
+      <string>hj_y.uc</string>
       <string>hj_j.uc</string>
       <string>hj_ch.uc</string>
       <string>hj_k.uc</string>
@@ -47,19 +41,13 @@
       <string>hj_p.uc</string>
       <string>hj_h.uc</string>
       <string>hj_a.uc</string>
-      <string>hj_ya.uc</string>
       <string>hj_eo.uc</string>
-      <string>hj_yeo.uc</string>
       <string>hj_o.uc</string>
-      <string>hj_yo.uc</string>
       <string>hj_u.uc</string>
-      <string>hj_yu.uc</string>
       <string>hj_eu.uc</string>
       <string>hj_i.uc</string>
       <string>hj_ae.uc</string>
-      <string>hj_yae.uc</string>
       <string>hj_e.uc</string>
-      <string>hj_ye.uc</string>
       <string>ref.A</string>
       <string>ref.B</string>
       <string>ref.C</string>

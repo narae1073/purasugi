@@ -5,7 +5,9 @@
 두벌식 자리를 그대로 쓰되:
   - Shift = 대문자 (반각 자모),  Caps Lock = 대문자 고정.  영어 키보드와 같은 방식
   - 쌍자음은 ㄱㄱ처럼 두 번 치므로 Shift+ㄱ=ㄲ은 없음
-  - ㅒ ㅖ는 ㅐ(o) ㅔ(p) 오른쪽의 [ ] 키로 옮김
+  - ㅑ ㅕ ㅛ ㅠ 자리(i u y b)와 [ ] 키는 두 글자 단축키: ㅇㅏ ㅇㅓ ㅇㅗ ㅇㅜ ㅇㅐ ㅇㅔ
+    (정서법에서 ㅑ = ㅇ(y) + ㅏ). 대소문자는 영어와 같이
+      Shift → 첫 글자만 대문자 ("Ya"),  Caps Lock → 둘 다 대문자 ("YA")
 """
 import json
 import sys
@@ -16,7 +18,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "font"))
 import jamo as J  # noqa: E402
 
-# (XKB 키 이름, 웹 KeyboardEvent.code, 자모)
+# (XKB 키 이름, 웹 KeyboardEvent.code, 자모). 자모가 복합이면(ㅑ) 정서법대로 풀어 여러 글자를 낸다
 KEYS = [
     ("AD01", "KeyQ", "ㅂ"), ("AD02", "KeyW", "ㅈ"), ("AD03", "KeyE", "ㄷ"), ("AD04", "KeyR", "ㄱ"),
     ("AD05", "KeyT", "ㅅ"), ("AD06", "KeyY", "ㅛ"), ("AD07", "KeyU", "ㅕ"), ("AD08", "KeyI", "ㅑ"),
@@ -33,9 +35,16 @@ DESCRIPTION = "Korean (Purasugi linear)"
 
 
 def check():
-    used = [j for _, _, j in KEYS]
-    base = [j for j, _ in J.BASE]
-    assert sorted(used) == sorted(base), f"배열이 기본 자모 28자와 다름: {set(base) ^ set(used)}"
+    singles = {j for _, _, j in KEYS if len(J.ATOMS[j]) == 1}
+    base = {j for j, _ in J.BASE}
+    assert singles == base, f"한 키로 치는 글자가 기본 자모와 다름: {singles ^ base}"
+
+
+def outputs(j):
+    """키 하나가 내는 글자: (첫 글자 소문자, 첫 글자 대문자, 나머지 소문자, 나머지 대문자)"""
+    atoms = J.ATOMS[j]
+    first, rest = atoms[0], atoms[1:]
+    return first, J.UPPER_OF[first], "".join(rest), "".join(J.UPPER_OF[a] for a in rest)
 
 
 def xkb_symbols() -> str:
@@ -47,6 +56,7 @@ def xkb_symbols() -> str:
         f'    name[Group1] = "{DESCRIPTION}";',
     ]
     for key, _, j in KEYS:
+        # XKB 키는 문자 하나만 낼 수 있다 → 복합 키는 ㅑ(U+3151) 그대로. 폰트가 ㅇㅏ로 풀어 보여 준다
         lo, up = ord(j), ord(J.UPPER_OF[j])
         # ALPHABETIC: Shift 또는 Caps Lock → 2단(대문자), Shift+Caps Lock → 1단. 영어와 동일
         lines.append(f'    key <{key}> {{ type[Group1] = "ALPHABETIC", [ U{lo:04X}, U{up:04X} ] }};  // {j} {chr(up)}')
@@ -81,11 +91,15 @@ XKB_KEYCODE = {
 
 
 def fcitx5_table() -> str:
-    rows = [f'    {{{XKB_KEYCODE[key]}, "{j}", "{J.UPPER_OF[j]}"}},  // {code}' for key, code, j in KEYS]
+    rows = []
+    for key, code, j in KEYS:
+        fl, fu, rl, ru = outputs(j)
+        rows.append(f'    {{{XKB_KEYCODE[key]}, "{fl}", "{fu}", "{rl}", "{ru}"}},  // {code} {j}')
     return "\n".join([
         "// 생성 파일 — keyboard/layout.py를 고칠 것",
         "#pragma once",
-        "struct PurasugiKey { int code; const char *lower; const char *upper; };",
+        "// first: 첫 글자(Shift xor Caps로 대소문자), rest: 나머지 글자(Caps Lock으로만 대소문자)",
+        "struct PurasugiKey { int code; const char *first_lower, *first_upper, *rest_lower, *rest_upper; };",
         "static const PurasugiKey PURASUGI_KEYS[] = {",
         *rows,
         "};",
@@ -115,10 +129,14 @@ def xkb_registry() -> str:
 def web_data() -> str:
     """웹 도구용: 키 배열 + 정서법(분해 규칙). 폰트·키보드와 같은 출처."""
     data = {
-        "layout": {code: [j, J.UPPER_OF[j]] for _, code, j in KEYS},
+        # code → [첫 글자 소, 첫 글자 대, 나머지 소, 나머지 대]
+        "layout": {code: list(outputs(j)) for _, code, j in KEYS},
         "upper": J.UPPER_OF,
         "lower": {up: lo for lo, up in J.UPPER_OF.items()},
         "atoms": {k: "".join(v) for k, v in J.ATOMS.items()},
+        # 음절 분해용: 위치별 자모 (첫소리 ㅇ은 빈 문자열, 받침 ㅇ은 ㄴㄱ)
+        "initial": {c: "".join(J.initial_atoms(c)) for c in J._L},
+        "final": {c: "".join(J.final_atoms(c)) for c in J._T if c},
         "L": J._L, "V": J._V, "T": J._T,
     }
     return ("// 생성 파일 — keyboard/layout.py를 고칠 것\nconst PURASUGI = "

@@ -7,7 +7,6 @@
   - 입력 글리프: 한글 음절 11,172자 + 호환 자모 51자 (빈 글리프; 화면에 직접 그려지지 않음)
   - 출력 글리프: 기본 자모 28자 × (소문자 / 대문자 / 소문자고정)
   - GSUB
-      ss02  : 음절 첫소리 ㅇ 생략 (선택 기능, 기본 꺼짐)
       ccmp  : 분해 (항상 켜짐)
                 기존 글(음절·첫가끝 자모)  → 소문자 (자동 대문자 대상)
                 낱자모 글: 호환 자모 ㄱ    → 소문자 고정 (쓴 그대로)
@@ -102,7 +101,7 @@ def build_glyphs(style: Style):
             else:
                 w = G.draw(j, upper, _NullPen())  # 두 번 그려서 advance를 먼저 얻는다
                 add(name, w, lambda pen, j=j, upper=upper: G.draw(j, upper, pen))
-    print(f"UFO에서 읽은 글리프 {len(drawn)}/56" + (f" (UFO: {UFO.name})" if ufo else " (UFO 없음 — 전부 임시 도형)"))
+    print(f"UFO에서 읽은 글리프 {len(drawn)}/{2 * len(J.BASE)}" + (f" (UFO: {UFO.name})" if ufo else " (UFO 없음 — 전부 임시 도형)"))
 
     # 입력 글리프 (빈 글리프)
     for cp in [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]:
@@ -135,20 +134,22 @@ def build_features(glyph_names):
 
     lcs = [lc(j) for j, _ in J.BASE]
     ucs = [uc(j) for j, _ in J.BASE]
-    ng_inputs = [cp for cp in J.SYLLABLES if J.starts_with_ieung(cp)]
-
-    def glyphs_for(cp, drop_ng=False):
+    def glyphs_for(cp):
         if cp in J.HALFWIDTH:
             form = uc          # 반각 = 대문자
         elif cp in J.COMPAT_JAMO:
             form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
         else:
             form = lc          # 기존 모아쓰기 글 = 자동 대문자 대상
-        return [form(j) for j in J.decompose(cp, drop_ng)]
+        return [form(j) for j in J.decompose(cp)]
 
-    def ms_lookup(name, cps, drop_ng=False):
-        rules = [f"  sub {uni(cp)} by {' '.join(glyphs_for(cp, drop_ng))};" for cp in cps]
-        return f"lookup {name} {{\n" + "\n".join(rules) + f"\n}} {name};\n"
+    def ms_lookup(name, cps, per_subtable=1500):
+        # 분해 결과가 비면(홀로 쓰인 첫소리 ㅇ) 규칙을 만들지 않는다 → 폭 0인 빈 글리프로 남아 안 보임
+        rules = [f"  sub {uni(cp)} by {' '.join(g)};" for cp in cps if (g := glyphs_for(cp))]
+        # 하위 표 하나는 64KB 오프셋 한계가 있다. 1만 개 넘는 규칙을 한 표에 넣으면 넘쳐서
+        # fontTools가 저장할 때 표를 하나씩 쪼개느라 몇 분이 걸린다 → 미리 나눠 둔다.
+        chunks = ["\n".join(rules[i:i + per_subtable]) for i in range(0, len(rules), per_subtable)]
+        return f"lookup {name} useExtension {{\n" + "\n  subtable;\n".join(chunks) + f"\n}} {name};\n"
 
     any_ = [g for g in glyph_names if g != ".notdef"]
     fea = [
@@ -160,8 +161,6 @@ def build_features(glyph_names):
         f"@OPEN = {cls(uni(c) for c in (0x22, 0x27, 0x28, 0x5B, 0x2018, 0x201C, 0x300C, 0x300E))};",
         f"@CLOSE = {cls(uni(c) for c in (0x22, 0x27, 0x29, 0x5D, 0x2019, 0x201D, 0x300D, 0x300F))};",
         "@SP = [uni0020];",
-        # --- ss02: ㅇ 생략 (lookup 목록 순서 = 적용 순서이므로 ccmp보다 먼저 정의) ---
-        ms_lookup("NG_PLAIN", ng_inputs, drop_ng=True),
         # --- ccmp: 기본 분해 ---
         ms_lookup("PLAIN", [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]),
         # --- calt: 자동 대문자 ---
@@ -172,8 +171,6 @@ def build_features(glyph_names):
         "  sub @END @SP @LC' by @UC;\n"
         "  sub @END @CLOSE @SP @LC' by @UC;\n"
         "  sub @END @SP @OPEN @LC' by @UC;\n} AUTOCAP_SENTENCE;",
-        "feature ss02 {\n  featureNames { name \"Drop silent ieung\"; };\n"
-        "  lookup NG_PLAIN;\n} ss02;",
         "feature ccmp {\n  lookup PLAIN;\n} ccmp;",
         "feature calt {\n  lookup AUTOCAP_START;\n  lookup AUTOCAP_SENTENCE;\n} calt;",
     ]
