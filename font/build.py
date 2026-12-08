@@ -31,6 +31,8 @@ import jamo as J
 import placeholder_glyphs
 import serif_glyphs
 import hook_glyphs
+import hand_glyphs
+from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTO = Path("/usr/share/fonts/noto-cjk")
@@ -45,6 +47,7 @@ class Style:
     # 라틴 글자·문장부호는 Noto CJK(OFL)에서 빌려온다.
     # (한글과 같은 폰트 안에 있어야 문장부호를 문맥 규칙이 볼 수 있음)
     latin_source: tuple[Path, str]
+    latin_slant: float = 0.0  # 빌려온 라틴을 한글과 같이 기울일 때 (tan 값)
 
     @property
     def out(self) -> Path:
@@ -59,6 +62,10 @@ STYLES = {
     # 갈고리: 모음 기둥 끝이 왼쪽으로 감김 — 흘려 써도 모음이 ㄱ·ㄴ과 헷갈리지 않게
     "hook": Style("Purasugi Hook Proto", "PurasugiHookProto-Regular", ROOT / "font" / "PurasugiHook.ufo",
                   hook_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
+    # 손글씨: 갈고리 원칙을 펜으로 쓴 것처럼 (필압, 기울기, 흔들림)
+    "hand": Style("Purasugi Hand Proto", "PurasugiHandProto-Regular", ROOT / "font" / "PurasugiHand.ufo",
+                  hand_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
+                  latin_slant=hand_glyphs.SLANT),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
@@ -123,7 +130,10 @@ def build_glyphs(style: Style):
     scmap, sgs = src.getBestCmap(), src.getGlyphSet()
     for cp in BORROWED:
         g = sgs[scmap[cp]]
-        add(uni(cp), g.width, g.draw)
+        if style.latin_slant:
+            add(uni(cp), g.width, lambda pen, g=g: g.draw(TransformPen(pen, (1, 0, style.latin_slant, 1, 0, 0))))
+        else:
+            add(uni(cp), g.width, g.draw)
         cmap[cp] = uni(cp)
 
     return charstrings, widths, cmap

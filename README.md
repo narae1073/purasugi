@@ -17,13 +17,14 @@
 
 ## 폰트
 
-세 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
+네 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
 
 | 스타일 | 패밀리 이름 | 글리프 원본 | 임시 도형 | 라틴 |
 |---|---|---|---|---|
 | 고딕 | Purasugi Proto | `font/Purasugi.ufo` | `placeholder_glyphs.py` (같은 굵기의 직선·원) | Noto Sans CJK |
 | 세리프 | Purasugi Serif Proto | `font/PurasugiSerif.ufo` | `serif_glyphs.py` | Noto Serif CJK |
 | 갈고리 | Purasugi Hook Proto | `font/PurasugiHook.ufo` | `hook_glyphs.py` | Noto Sans CJK |
+| 손글씨 | Purasugi Hand Proto | `font/PurasugiHand.ufo` | `hand_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 
 세리프 임시 도형은 고딕과 같은 획 뼈대를 라틴 세리프체 원리로 그린다.
 - 굵기 대비: 세로획 굵게, 가로획 가늘게. ㅇ은 좌우가 굵고 위아래가 가늘다
@@ -37,6 +38,12 @@
 - 모음 기둥 끝은 j처럼 **왼쪽으로** 감긴다. ㄴ의 발(오른쪽으로 꺾임)과 반대 방향이라 흘려 써도 섞이지 않는다
 - 모음 획의 자유로운 끝은 모두 둥글다. ㅗ의 꼭지는 위에서 오른쪽으로 감기고, ㅜ는 가로대 아래 J 모양
 - 곡선은 원호로 만들어 윤곽이 깨끗하다 (편집기에서 고치기 쉬움)
+
+손글씨 스타일은 갈고리 원칙을 펜으로 쓴 것처럼 그린다.
+- 획을 쓰는 순서대로 중심선을 정의하고(ㄱ·ㄴ·ㄹ은 한 획), 꺾이는 곳은 살짝 둥글린다
+- 필압: 획 시작은 조금 가늘고 가운데가 굵고, 펜을 떼는 끝은 가늘게 빠진다
+- 오른쪽으로 9도 기울임. 직선은 살짝 휘고 점이 조금씩 흔들린다 (글자마다 고정된 난수라 늘 같은 모양)
+- 굵기·기울기·흔들림 정도는 `hand_glyphs.py` 맨 위 숫자로 조절한다
 
 ### 정서법 (현재)
 
@@ -78,14 +85,14 @@
 ./apply.sh    # 그린 글리프로 다시 빌드하고 시스템에 반영 (열린 앱은 재시작)
 ```
 
-- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiHook.ufo`(갈고리)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
+- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
 - 글리프 이름: `hj_g` = ㄱ 소문자, `hj_g.uc` = ㄱ 대문자 (로마자 대응표는 `font/jamo.py`)
 - 기준선: 소문자 높이 500, 대문자 높이 700 (안내선으로 표시)
 - 회색 `ref.*` 글리프는 크기 비교용 라틴 글자이며 빌드에 쓰이지 않는다.
 - 소문자 글리프에는 ㄱㅏ… 코드를 붙여 두었다. 편집기 미리보기 창에서 `ㄱㅏㄴㅏ`를 쳐서 바로 볼 수 있다.
   대문자는 `/hj_g.uc`처럼 글리프 이름으로 입력한다.
 - 글리프를 비워 두면 그 글자는 임시 도형으로 빌드된다.
-- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook]`를 실행한다.
+- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand]`를 실행한다.
 - Fontra는 `.tools/fontra`에 소스로 설치되어 있다.
 
 ### 빌드 · 미리보기
@@ -97,6 +104,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/preview.py out.png "기존 글. ﾵㅓㅇㅜㄹㅇㅔ ㄱㅏㅅㅅㄷㅏ."
 .venv/bin/python font/preview.py out.png --font serif "세리프 미리보기"
 .venv/bin/python font/preview.py out.png --font hook "갈고리 미리보기"
+.venv/bin/python font/preview.py out.png --font hand "손글씨 미리보기"
 ```
 
 ### 시스템 전체 적용 (리눅스)
@@ -132,6 +140,8 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/serif_glyphs.py` | 세리프 임시 글리프 (같은 뼈대를 세리프로) |
 | `font/PurasugiHook.ufo` | **갈고리 글리프 원본** |
 | `font/hook_glyphs.py` | 갈고리 임시 글리프 (자음은 고딕, 모음은 원호 갈고리) |
+| `font/PurasugiHand.ufo` | **손글씨 글리프 원본** |
+| `font/hand_glyphs.py` | 손글씨 임시 글리프 (획 순서·필압·기울기·흔들림) |
 | `font/build.py` | 폰트와 OpenType 규칙(GSUB) 생성 |
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
@@ -173,7 +183,7 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 - **모아쓰기 → 풀어쓰기 변환**: 붙여 넣은 기존 글을 낱자모 글로 바꿈. 문장 첫 자모는 대문자, 이미 낱자모인 글자는 그대로
 - 화면 키보드 (클릭으로 입력, Shift·Caps 포함)
 - "다른 사람에게 보이는 모습" 미리보기
-- 고딕/세리프/갈고리 전환
+- 고딕/세리프/갈고리/손글씨 전환
 - 시스템 한글 입력기는 끄고(영문 상태) 쓴다
 
 ## 언어 (예정)
