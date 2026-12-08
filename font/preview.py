@@ -2,6 +2,7 @@
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
     옵션:  --features ss02,-calt     (기능 켜기/끄기)
+           --font serif              (sans | serif | .otf 경로)
 """
 import argparse
 import subprocess
@@ -11,7 +12,7 @@ import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-FONT = Path(__file__).resolve().parent.parent / "build" / "PurasugiProto.otf"
+BUILD = Path(__file__).resolve().parent.parent / "build"
 
 
 def main():
@@ -19,6 +20,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("lines", nargs="+")
     ap.add_argument("--features", default="")
+    ap.add_argument("--font", default="sans")
     ap.add_argument("--size", type=float, default=0.05, help="scale (px per font unit)")
     a = ap.parse_args()
 
@@ -26,6 +28,7 @@ def main():
     for f in filter(None, a.features.split(",")):
         feats[f.lstrip("-")] = not f.startswith("-")
 
+    FONT = {"sans": BUILD / "PurasugiProto.otf", "serif": BUILD / "PurasugiSerifProto.otf"}.get(a.font, Path(a.font))
     blob = hb.Blob.from_file_path(str(FONT))
     hbfont = hb.Font(hb.Face(blob))
     tt = TTFont(FONT)

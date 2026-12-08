@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ref.w" format="2">
+  <advance width="838"/>
+  <unicode hex="0077"/>
+  <outline>
+    <contour>
+      <point x="633" y="487" type="line"/>
+      <point x="724" y="478" type="line"/>
+      <point x="606" y="92" type="line"/>
+      <point x="471" y="479" type="line"/>
+      <point x="552" y="487" type="line"/>
+      <point x="552" y="516" type="line"/>
+      <point x="328" y="516" type="line"/>
+      <point x="328" y="487" type="line"/>
+      <point x="407" y="479" type="line"/>
+      <point x="271" y="92" type="line"/>
+      <point x="147" y="480" type="line"/>
+      <point x="236" y="487" type="line"/>
+      <point x="236" y="516" type="line"/>
+      <point x="-5" y="516" type="line"/>
+      <point x="-5" y="487" type="line"/>
+      <point x="61" y="480" type="line"/>
+      <point x="230" y="-5" type="line"/>
+      <point x="267" y="-5" type="line"/>
+      <point x="419" y="420" type="line"/>
+      <point x="565" y="-5" type="line"/>
+      <point x="602" y="-5" type="line"/>
+      <point x="763" y="478" type="line"/>
+      <point x="832" y="487" type="line"/>
+      <point x="832" y="516" type="line"/>
+      <point x="633" y="516" type="line"/>
+    </contour>
+  </outline>
+  <lib>
+    <dict>
+      <key>public.markColor</key>
+      <string>0.6,0.6,0.6,1</string>
+    </dict>
+  </lib>
+</glyph>

@@ -7,6 +7,7 @@
 <script src="purasugi-data.js"></script>
 <style>
   @font-face { font-family: "Purasugi"; src: url("PurasugiProto.otf") format("opentype"); }
+  @font-face { font-family: "PurasugiSerif"; src: url("PurasugiSerifProto.otf") format("opentype"); }
   /* 비교용 일반 한글 폰트. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않음 */
   @font-face { font-family: "PlainKorean"; src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular"),
     local("Noto Sans KR"), local("Malgun Gothic"), local("Apple SD Gothic Neo"); }
@@ -34,6 +35,10 @@
     font: 30px/1.6 "Purasugi", system-ui, sans-serif; outline: none; }
   textarea:focus { border-color: var(--accent); }
   textarea.ng { font-feature-settings: "ss02"; }
+  body.serif textarea { font-family: "PurasugiSerif", serif; }
+  body.serif .key .j { font-family: "PurasugiSerif"; }
+  select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--fg); }
   h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 0 6px; }
   .plain { padding: 12px 16px; border: 1px dashed var(--line); border-radius: 10px; min-height: 48px;
     white-space: pre-wrap; font: 17px/1.6 "PlainKorean", system-ui, sans-serif; color: var(--muted); overflow-wrap: anywhere; }
@@ -59,6 +64,7 @@
     <button id="toggle" class="on" title="Ctrl+.">풀어쓰기 키보드 켜짐</button>
     <button id="convert" title="선택한 부분(없으면 전체)의 모아쓰기 음절을 낱자모로 바꿈">모아쓰기 → 풀어쓰기 변환</button>
     <label class="chk"><input type="checkbox" id="dropng"> 첫소리 ㅇ 생략</label>
+    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option></select>
     <button id="copy">복사</button>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
@@ -177,6 +183,11 @@ document.getElementById("convert").onclick = () => {
   ed.focus();
   ed.setSelectionRange(a, b);
   insert(out);
+};
+
+document.getElementById("style").onchange = (e) => {
+  document.body.classList.toggle("serif", e.target.value === "serif");
+  ed.focus();
 };
 
 dropNg.onchange = () => { ed.classList.toggle("ng", dropNg.checked); ed.focus(); };

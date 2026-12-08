@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_j.uc" format="2">
+  <advance width="767"/>
+  <outline>
+    <contour>
+      <point x="55.0" y="0.0" type="line"/>
+      <point x="183.06518173217773" y="0.0" type="line"/>
+      <point x="183.06518173217773" y="34.0" type="line"/>
+      <point x="155.6145362854004" y="34.0" type="line"/>
+      <point x="352.16884994506836" y="627.0104370117188" type="line"/>
+      <point x="566.9233360290527" y="34.0" type="line"/>
+      <point x="540.5162010192871" y="34.0" type="line"/>
+      <point x="540.5162010192871" y="0.0" type="line"/>
+      <point x="711.5489463806152" y="0.0" type="line"/>
+      <point x="711.5489463806152" y="34.0" type="line"/>
+      <point x="660.5161094665527" y="34.0" type="line"/>
+      <point x="431.64184188842773" y="666.0" type="line"/>
+      <point x="608.4326133728027" y="666.0" type="line" smooth="yes"/>
+      <point x="636.1525840759277" y="666.0"/>
+      <point x="660.7925987243652" y="636.739990234375"/>
+      <point x="670.0325889587402" y="582.4000244140625" type="curve"/>
+      <point x="670.0325889587402" y="700.0" type="line"/>
+      <point x="75.03258895874023" y="700.0" type="line"/>
+      <point x="75.03258895874023" y="582.4000244140625" type="line"/>
+      <point x="84.2725887298584" y="636.739990234375"/>
+      <point x="108.91259002685547" y="666.0"/>
+      <point x="136.63258743286133" y="666.0" type="curve" smooth="yes"/>
+      <point x="314.4668388366699" y="666.0" type="line"/>
+      <point x="104.9893569946289" y="34.0" type="line"/>
+      <point x="55.0" y="34.0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

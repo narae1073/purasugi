@@ -1,3 +1,4 @@
 fonttools
 uharfbuzz
 ufoLib2
+skia-pathops

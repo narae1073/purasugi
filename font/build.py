@@ -1,6 +1,7 @@
 """풀어쓰기 폰트 빌드.
 
-    .venv/bin/python font/build.py      →  build/PurasugiProto.otf
+    .venv/bin/python font/build.py                 →  build/PurasugiProto.otf + build/PurasugiSerifProto.otf
+    .venv/bin/python font/build.py --style serif   →  세리프만
 
 구조
   - 입력 글리프: 한글 음절 11,172자 + 호환 자모 51자 (빈 글리프; 화면에 직접 그려지지 않음)
@@ -13,8 +14,12 @@
                            반각 자모 ﾡ     → 대문자
       calt  : 자동 대문자 (기존 글에만) — 텍스트 맨 앞 / 문장부호(. ? !) + 공백 다음 첫 자모
 """
+import argparse
+import copy
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
@@ -23,15 +28,34 @@ from fontTools.ttLib import TTCollection
 import ufoLib2
 
 import jamo as J
-import placeholder_glyphs as G
+import placeholder_glyphs
+import serif_glyphs
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "build" / "PurasugiProto.otf"
-UFO = ROOT / "font" / "Purasugi.ufo"  # 편집기에서 그리는 원본 (make_template.py로 생성)
-FAMILY = "Purasugi Proto"
-# 라틴 글자·문장부호는 Noto Sans CJK KR(OFL)에서 빌려온다.
-# (한글과 같은 폰트 안에 있어야 문장부호를 문맥 규칙이 볼 수 있음)
-LATIN_SOURCE = ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")
+NOTO = Path("/usr/share/fonts/noto-cjk")
+
+
+@dataclass
+class Style:
+    family: str
+    ps_name: str
+    ufo: Path             # 편집기에서 그리는 원본 (make_template.py로 생성)
+    placeholder: ModuleType  # UFO에 없는 글자를 그릴 임시 도형
+    # 라틴 글자·문장부호는 Noto CJK(OFL)에서 빌려온다.
+    # (한글과 같은 폰트 안에 있어야 문장부호를 문맥 규칙이 볼 수 있음)
+    latin_source: tuple[Path, str]
+
+    @property
+    def out(self) -> Path:
+        return ROOT / "build" / f"{self.ps_name.split('-')[0]}.otf"
+
+
+STYLES = {
+    "sans": Style("Purasugi Proto", "PurasugiProto-Regular", ROOT / "font" / "Purasugi.ufo",
+                  placeholder_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
+    "serif": Style("Purasugi Serif Proto", "PurasugiSerifProto-Regular", ROOT / "font" / "PurasugiSerif.ufo",
+                   serif_glyphs, (NOTO / "NotoSerifCJK-Regular.ttc", "Noto Serif CJK KR")),
+}
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
 
@@ -42,7 +66,13 @@ def uc(j): return f"hj_{J.ROMAN[j]}.uc"
 def lk(j): return f"hj_{J.ROMAN[j]}.lk"
 
 
-def build_glyphs():
+def latin_font(style: Style):
+    path, family = style.latin_source
+    return next(f for f in TTCollection(str(path)).fonts if f["name"].getDebugName(1) == family)
+
+
+def build_glyphs(style: Style):
+    G, UFO = style.placeholder, style.ufo
     charstrings, widths, cmap = {}, {}, {}
 
     def add(name, width, drawfn=None, glyphset=None):
@@ -85,7 +115,7 @@ def build_glyphs():
         cmap[cp] = "hj_archaic"
 
     # 빌려온 라틴·문장부호
-    src = next(f for f in TTCollection(LATIN_SOURCE[0]).fonts if f["name"].getDebugName(1) == LATIN_SOURCE[1])
+    src = latin_font(style)
     scmap, sgs = src.getBestCmap(), src.getGlyphSet()
     for cp in BORROWED:
         g = sgs[scmap[cp]]
@@ -149,18 +179,21 @@ def build_features(glyph_names):
     return "\n".join(fea)
 
 
-def main():
-    charstrings, widths, cmap = build_glyphs()
+def build(style: Style, gsub=None):
+    """gsub: 다른 스타일에서 이미 컴파일한 GSUB. 글리프 순서가 같으므로 그대로 재사용 (빌드 시간 절반)."""
+    G = style.placeholder
+    charstrings, widths, cmap = build_glyphs(style)
     order = list(charstrings)
 
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
-    fb.setupCFF("PurasugiProto-Regular", {"FullName": f"{FAMILY} Regular"}, charstrings, {})
+    fb.setupCFF(style.ps_name, {"FullName": f"{style.family} Regular"}, charstrings, {})
     fb.setupHorizontalMetrics({g: (w, 0) for g, w in widths.items()})
     fb.setupHorizontalHeader(ascent=950, descent=-250)
-    fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular",
-                       "version": "Version 0.1", "copyright": "Latin glyphs from Noto Sans CJK (SIL OFL 1.1)"})
+    fb.setupNameTable({"familyName": style.family, "styleName": "Regular", "psName": style.ps_name,
+                       "version": "Version 0.1",
+                       "copyright": f"Latin glyphs from {style.latin_source[1]} (SIL OFL 1.1)"})
     fb.setupOS2(sTypoAscender=950, sTypoDescender=-250, sTypoLineGap=0,
                 usWinAscent=1000, usWinDescent=300, sxHeight=G.LOWER_H, sCapHeight=G.UPPER_H,
                 achVendID="NONE", fsType=0)
@@ -174,11 +207,25 @@ def main():
     font["OS/2"].recalcUnicodeRanges(font)
     font["OS/2"].recalcCodePageRanges(font)
 
-    addOpenTypeFeaturesFromString(font, build_features(order))
-    OUT.parent.mkdir(exist_ok=True)
-    font.save(OUT)
-    print(f"wrote {OUT}  ({len(order)} glyphs)")
-    shutil.copy(OUT, ROOT / "web" / OUT.name)  # 웹 글쓰기 도구용 사본
+    if gsub is not None:
+        font["GSUB"] = copy.deepcopy(gsub)
+    else:
+        addOpenTypeFeaturesFromString(font, build_features(order))
+    style.out.parent.mkdir(exist_ok=True)
+    font.save(style.out)
+    print(f"wrote {style.out}  ({len(order)} glyphs)")
+    shutil.copy(style.out, ROOT / "web" / style.out.name)  # 웹 글쓰기 도구용 사본
+    return font
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--style", choices=[*STYLES, "all"], default="all")
+    a = ap.parse_args()
+    gsub = None
+    for name in (STYLES if a.style == "all" else [a.style]):
+        font = build(STYLES[name], gsub)
+        gsub = font["GSUB"]
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_r.uc" format="2">
+  <advance width="635"/>
+  <outline>
+    <contour>
+      <point x="55.0" y="0.0" type="line"/>
+      <point x="580.0" y="0.0" type="line"/>
+      <point x="580.0" y="117.5999984741211" type="line"/>
+      <point x="570.760009765625" y="63.2599983215332"/>
+      <point x="546.1199951171875" y="34.0"/>
+      <point x="518.3999938964844" y="34.0" type="curve" smooth="yes"/>
+      <point x="143.0" y="34.0" type="line"/>
+      <point x="143.0" y="333.0" type="line"/>
+      <point x="580.0" y="333.0" type="line"/>
+      <point x="580.0" y="700.0" type="line"/>
+      <point x="55.0" y="700.0" type="line"/>
+      <point x="55.0" y="582.4000244140625" type="line"/>
+      <point x="64.23999977111816" y="636.739990234375"/>
+      <point x="88.88000106811523" y="666.0"/>
+      <point x="116.5999984741211" y="666.0" type="curve" smooth="yes"/>
+      <point x="492.0" y="666.0" type="line"/>
+      <point x="492.0" y="367.0" type="line"/>
+      <point x="55.0" y="367.0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

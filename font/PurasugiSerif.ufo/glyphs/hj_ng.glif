@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hj_ng" format="2">
+  <advance width="590"/>
+  <unicode hex="3147"/>
+  <outline>
+    <contour>
+      <point x="545.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="545.0" y="388.07501220703125"/>
+      <point x="433.07501220703125" y="500.0"/>
+      <point x="295.0" y="500.0" type="curve" smooth="yes"/>
+      <point x="156.9250030517578" y="500.0"/>
+      <point x="45.0" y="388.07501220703125"/>
+      <point x="45.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="45.0" y="111.92500305175781"/>
+      <point x="156.9250030517578" y="0.0"/>
+      <point x="295.0" y="0.0" type="curve" smooth="yes"/>
+      <point x="433.07501220703125" y="0.0"/>
+      <point x="545.0" y="111.92500305175781"/>
+    </contour>
+    <contour>
+      <point x="463.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="463.0" y="129.59860229492188"/>
+      <point x="387.7864074707031" y="32.0"/>
+      <point x="295.0" y="32.0" type="curve" smooth="yes"/>
+      <point x="202.21359252929688" y="32.0"/>
+      <point x="127.0" y="129.59860229492188"/>
+      <point x="127.0" y="250.0" type="curve" smooth="yes"/>
+      <point x="127.0" y="370.4013977050781"/>
+      <point x="202.21359252929688" y="468.0"/>
+      <point x="295.0" y="468.0" type="curve" smooth="yes"/>
+      <point x="387.7864074707031" y="468.0"/>
+      <point x="463.0" y="370.4013977050781"/>
+    </contour>
+  </outline>
+</glyph>

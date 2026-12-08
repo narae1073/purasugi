@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>ascender</key>
+    <integer>950</integer>
+    <key>capHeight</key>
+    <integer>700</integer>
+    <key>descender</key>
+    <integer>-250</integer>
+    <key>familyName</key>
+    <string>Purasugi Serif</string>
+    <key>guidelines</key>
+    <array>
+      <dict>
+        <key>name</key>
+        <string>소문자 높이</string>
+        <key>y</key>
+        <integer>500</integer>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>대문자 높이</string>
+        <key>y</key>
+        <integer>700</integer>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>소문자 중간</string>
+        <key>y</key>
+        <real>250.0</real>
+      </dict>
+      <dict>
+        <key>name</key>
+        <string>대문자 중간</string>
+        <key>y</key>
+        <real>350.0</real>
+      </dict>
+    </array>
+    <key>styleName</key>
+    <string>Regular</string>
+    <key>unitsPerEm</key>
+    <integer>1000</integer>
+    <key>xHeight</key>
+    <integer>500</integer>
+  </dict>
+</plist>
