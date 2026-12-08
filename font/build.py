@@ -32,6 +32,7 @@ import placeholder_glyphs
 import serif_glyphs
 import hook_glyphs
 import hand_glyphs
+import script_glyphs
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +67,10 @@ STYLES = {
     "hand": Style("Purasugi Hand Proto", "PurasugiHandProto-Regular", ROOT / "font" / "PurasugiHand.ufo",
                   hand_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                   latin_slant=hand_glyphs.SLANT),
+    # 흘림체: 손글씨 펜으로 글자끼리 이어 씀. 모음은 고리로 이어짐
+    "script": Style("Purasugi Script Proto", "PurasugiScriptProto-Regular", ROOT / "font" / "PurasugiScript.ufo",
+                    script_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
+                    latin_slant=script_glyphs.SLANT),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]

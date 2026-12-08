@@ -63,11 +63,13 @@ SHAPES = {
 def _centerline(cmds, X, Y, rng, unit):
     """흔들림·휨·꺾임 둥글리기를 적용해 [(p0,p1,p2,p3), ...] 로 만든다"""
     jit = lambda: rng.uniform(-WOBBLE, WOBBLE) * unit
-    if cmds[0][0] == "O":
+    if cmds[0][0] in ("O", "Ocw"):
         _, cx, cy, r = cmds[0]
         c = (X(cx) + jit(), Y(cy) + jit())
         rx, ry = r * (X(1) - X(0)), r * (Y(1) - Y(0))
         start = 100 + rng.uniform(-10, 10)
+        if cmds[0][0] == "Ocw":   # 흘림체 ㅇ: 바닥에서 시작해 반시계로 한 바퀴 돌고 오른쪽 아래로 빠져나감
+            return _ellipse_arc(c, rx, ry, 270, 270 + 400)
         return _ellipse_arc(c, rx, ry, start, start + 375)   # 한 바퀴보다 조금 더 → 펜 끝이 겹침
 
     # 점 목록과 각 구간 종류
@@ -149,7 +151,8 @@ def _unit(v):
     return (v[0] / L, v[1] / L)
 
 
-def _stroke_outline(segs, base):
+def _stroke_outline(segs, base, width=None):
+    width = width or _width
     # 잘게 나눈다 (조각마다 4개)
     pieces = []
     for s in segs:
@@ -168,7 +171,7 @@ def _stroke_outline(segs, base):
         t0 = _unit((p1[0] - p0[0], p1[1] - p0[1]) if p1 != p0 else (p2[0] - p0[0], p2[1] - p0[1]))
         t3 = _unit((p3[0] - p2[0], p3[1] - p2[1]) if p3 != p2 else (p3[0] - p1[0], p3[1] - p1[1]))
         n0, n3 = (-t0[1], t0[0]), (-t3[1], t3[0])
-        d0, d3 = _width(s0, base) / 2, _width(s1, base) / 2
+        d0, d3 = width(s0, base) / 2, width(s1, base) / 2
         d1, d2 = d0 + (d3 - d0) / 3, d0 + 2 * (d3 - d0) / 3
         off = lambda q, n, d, sg: (q[0] + sg * n[0] * d, q[1] + sg * n[1] * d)
         left.append((off(p0, n0, d0, 1), off(p1, n0, d1, 1), off(p2, n3, d2, 1), off(p3, n3, d3, 1)))

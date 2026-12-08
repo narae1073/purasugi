@@ -2,7 +2,7 @@
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
     옵션:  --features -calt     (기능 켜기/끄기)
-           --font serif              (sans | serif | hook | hand | .otf 경로)
+           --font serif              (sans | serif | hook | hand | script | .otf 경로)
 """
 import argparse
 import subprocess
@@ -29,7 +29,8 @@ def main():
         feats[f.lstrip("-")] = not f.startswith("-")
 
     FONT = {"sans": BUILD / "PurasugiProto.otf", "serif": BUILD / "PurasugiSerifProto.otf",
-            "hook": BUILD / "PurasugiHookProto.otf", "hand": BUILD / "PurasugiHandProto.otf"}.get(a.font, Path(a.font))
+            "hook": BUILD / "PurasugiHookProto.otf", "hand": BUILD / "PurasugiHandProto.otf",
+            "script": BUILD / "PurasugiScriptProto.otf"}.get(a.font, Path(a.font))
     blob = hb.Blob.from_file_path(str(FONT))
     hbfont = hb.Font(hb.Face(blob))
     tt = TTFont(FONT)
