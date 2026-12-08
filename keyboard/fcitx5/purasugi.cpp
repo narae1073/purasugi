@@ -1,0 +1,52 @@
+// 풀어쓰기 입력기 (fcitx5 애드온)
+//
+// 키보드 배열(XKB)에 의존하지 않고 물리 키 위치(키코드)와 Shift/Caps Lock 상태만 보고
+// 자모를 바로 입력한다. 조합(ㄱ+ㅏ→가)은 하지 않는다. 키 하나 = 자모 하나.
+//   소문자 = 호환 자모 (ㄱ U+3131…),  대문자 = 반각 자모 (ﾡ U+FFA1…)
+// 배열표 layout_table.h 는 keyboard/layout.py 가 생성한다.
+#include <fcitx/addonfactory.h>
+#include <fcitx/addoninstance.h>
+#include <fcitx/addonmanager.h>
+#include <fcitx/event.h>
+#include <fcitx/inputcontext.h>
+#include <fcitx/inputmethodengine.h>
+#include <fcitx-utils/key.h>
+
+#include "layout_table.h"
+
+namespace {
+
+class PurasugiEngine final : public fcitx::InputMethodEngineV2 {
+public:
+    void keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event) override {
+        if (event.isRelease()) {
+            return;
+        }
+        const fcitx::Key &raw = event.rawKey();
+        const fcitx::KeyStates states = raw.states();
+        // 단축키(Ctrl+C 등)는 그대로 앱에 넘긴다
+        if (states.test(fcitx::KeyState::Ctrl) || states.test(fcitx::KeyState::Alt) ||
+            states.test(fcitx::KeyState::Super)) {
+            return;
+        }
+        for (const auto &k : PURASUGI_KEYS) {
+            if (k.code == raw.code()) {
+                // 영어와 같음: Shift 또는 Caps Lock → 대문자, 둘 다 → 소문자
+                const bool upper = states.test(fcitx::KeyState::Shift) !=
+                                   states.test(fcitx::KeyState::CapsLock);
+                event.inputContext()->commitString(upper ? k.upper : k.lower);
+                event.filterAndAccept();
+                return;
+            }
+        }
+        // 그 밖의 키(숫자, 문장부호, 공백, 지우기 등)는 그대로 통과
+    }
+};
+
+class PurasugiFactory final : public fcitx::AddonFactory {
+    fcitx::AddonInstance *create(fcitx::AddonManager *) override { return new PurasugiEngine; }
+};
+
+} // namespace
+
+FCITX_ADDON_FACTORY_V2_BACKWARDS(purasugi, PurasugiFactory)

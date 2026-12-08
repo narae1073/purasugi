@@ -7,9 +7,13 @@
   - 출력 글리프: 기본 자모 28자 × (소문자 / 대문자 / 소문자고정)
   - GSUB
       ss02  : 음절 첫소리 ㅇ 생략 (선택 기능, 기본 꺼짐)
-      ccmp  : 음절 → 자모 열 (항상 켜짐).  음절+U+FE00 → 첫 자모 대문자,  음절+U+FE01 → 소문자 고정
-      calt  : 자동 대문자 — 텍스트 맨 앞 / 문장부호(. ? !) + 공백 다음 첫 자모
+      ccmp  : 분해 (항상 켜짐)
+                기존 글(음절·첫가끝 자모)  → 소문자 (자동 대문자 대상)
+                낱자모 글: 호환 자모 ㄱ    → 소문자 고정 (쓴 그대로)
+                           반각 자모 ﾡ     → 대문자
+      calt  : 자동 대문자 (기존 글에만) — 텍스트 맨 앞 / 문장부호(. ? !) + 공백 다음 첫 자모
 """
+import shutil
 from pathlib import Path
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -30,8 +34,6 @@ FAMILY = "Purasugi Proto"
 LATIN_SOURCE = ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
-
-VS_CAP, VS_LOCK = 0xFE00, 0xFE01
 
 
 def uni(cp): return f"uni{cp:04X}"
@@ -72,7 +74,7 @@ def build_glyphs():
     print(f"UFO에서 읽은 글리프 {len(drawn)}/56" + (f" (UFO: {UFO.name})" if ufo else " (UFO 없음 — 전부 임시 도형)"))
 
     # 입력 글리프 (빈 글리프)
-    for cp in [*J.SYLLABLES, *J.COMPAT_JAMO, *J.CONJOINING, VS_CAP, VS_LOCK]:
+    for cp in [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]:
         add(uni(cp), 0)
         cmap[cp] = uni(cp)
 
@@ -102,22 +104,24 @@ def build_features(glyph_names):
 
     lcs = [lc(j) for j, _ in J.BASE]
     ucs = [uc(j) for j, _ in J.BASE]
-    inputs = [*J.SYLLABLES, *J.COMPAT_JAMO, *J.CONJOINING]
     ng_inputs = [cp for cp in J.SYLLABLES if J.starts_with_ieung(cp)]
 
-    def ms_lookup(name, cps, drop_ng, first):
-        rules = []
-        for cp in cps:
-            seq = J.decompose(cp, drop_ng)
-            out = [first(seq[0])] + [lc(x) for x in seq[1:]]
-            rules.append(f"  sub {uni(cp)} by {' '.join(out)};")
+    def glyphs_for(cp, drop_ng=False):
+        if cp in J.HALFWIDTH:
+            form = uc          # 반각 = 대문자
+        elif cp in J.COMPAT_JAMO:
+            form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
+        else:
+            form = lc          # 기존 모아쓰기 글 = 자동 대문자 대상
+        return [form(j) for j in J.decompose(cp, drop_ng)]
+
+    def ms_lookup(name, cps, drop_ng=False):
+        rules = [f"  sub {uni(cp)} by {' '.join(glyphs_for(cp, drop_ng))};" for cp in cps]
         return f"lookup {name} {{\n" + "\n".join(rules) + f"\n}} {name};\n"
 
     any_ = [g for g in glyph_names if g != ".notdef"]
     fea = [
         "languagesystem DFLT dflt;", "languagesystem hang dflt;", "languagesystem latn dflt;",
-        f"@IN = {cls(uni(c) for c in inputs)};",
-        f"@IN_NG = {cls(uni(c) for c in ng_inputs)};",
         f"@LC = {cls(lcs)};",
         f"@UC = {cls(ucs)};",
         f"@ANY = {cls(any_)};",
@@ -126,17 +130,9 @@ def build_features(glyph_names):
         f"@CLOSE = {cls(uni(c) for c in (0x22, 0x27, 0x29, 0x5D, 0x2019, 0x201D, 0x300D, 0x300F))};",
         "@SP = [uni0020];",
         # --- ss02: ㅇ 생략 (lookup 목록 순서 = 적용 순서이므로 ccmp보다 먼저 정의) ---
-        ms_lookup("NG_CAP", ng_inputs, True, uc),
-        ms_lookup("NG_LOCK", ng_inputs, True, lk),
-        f"lookup NG_MARKED {{\n  sub @IN_NG' lookup NG_CAP {uni(VS_CAP)};\n"
-        f"  sub @IN_NG' lookup NG_LOCK {uni(VS_LOCK)};\n}} NG_MARKED;",
-        ms_lookup("NG_PLAIN", ng_inputs, True, lc),
+        ms_lookup("NG_PLAIN", ng_inputs, drop_ng=True),
         # --- ccmp: 기본 분해 ---
-        ms_lookup("CAP", inputs, False, uc),
-        ms_lookup("LOCK", inputs, False, lk),
-        f"lookup MARKED {{\n  sub @IN' lookup CAP {uni(VS_CAP)};\n"
-        f"  sub @IN' lookup LOCK {uni(VS_LOCK)};\n}} MARKED;",
-        ms_lookup("PLAIN", inputs, False, lc),
+        ms_lookup("PLAIN", [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]),
         # --- calt: 자동 대문자 ---
         "lookup AUTOCAP_START {\n"
         "  ignore sub @ANY @OPEN @LC';\n  sub @OPEN @LC' by @UC;\n"
@@ -146,8 +142,8 @@ def build_features(glyph_names):
         "  sub @END @CLOSE @SP @LC' by @UC;\n"
         "  sub @END @SP @OPEN @LC' by @UC;\n} AUTOCAP_SENTENCE;",
         "feature ss02 {\n  featureNames { name \"Drop silent ieung\"; };\n"
-        "  lookup NG_MARKED;\n  lookup NG_PLAIN;\n} ss02;",
-        "feature ccmp {\n  lookup MARKED;\n  lookup PLAIN;\n} ccmp;",
+        "  lookup NG_PLAIN;\n} ss02;",
+        "feature ccmp {\n  lookup PLAIN;\n} ccmp;",
         "feature calt {\n  lookup AUTOCAP_START;\n  lookup AUTOCAP_SENTENCE;\n} calt;",
     ]
     return "\n".join(fea)
@@ -182,6 +178,7 @@ def main():
     OUT.parent.mkdir(exist_ok=True)
     font.save(OUT)
     print(f"wrote {OUT}  ({len(order)} glyphs)")
+    shutil.copy(OUT, ROOT / "web" / OUT.name)  # 웹 글쓰기 도구용 사본
 
 
 if __name__ == "__main__":

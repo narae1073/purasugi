@@ -51,6 +51,23 @@ CONJOINING = {
 }
 
 
+# 반각 자모(U+FFA1..FFDC) → 호환 자모.  B 방식에서 반각 = 대문자.
+# 반각 블록은 중간에 빈 번호가 있어 계산 대신 NFKC(둘 다 같은 첫가끝 자모로 정규화)로 짝을 찾는다.
+def _halfwidth_map():
+    import unicodedata as u
+    by_nfkc = {u.normalize("NFKC", chr(cp)): chr(cp) for cp in COMPAT_JAMO}
+    out = {}
+    for cp in range(0xFFA1, 0xFFDD):
+        c = chr(cp)
+        if u.category(c) == "Lo" and u.normalize("NFKC", c) in by_nfkc:
+            out[cp] = by_nfkc[u.normalize("NFKC", c)]
+    return out
+
+
+HALFWIDTH = _halfwidth_map()
+UPPER_OF = {compat: chr(hw) for hw, compat in HALFWIDTH.items()}  # 'ㄱ' → 'ﾡ'
+
+
 def decompose(cp: int, drop_silent_ieung: bool = False) -> list[str]:
     """코드포인트 하나를 기본 자모 열로 푼다."""
     if cp in SYLLABLES:
@@ -60,6 +77,8 @@ def decompose(cp: int, drop_silent_ieung: bool = False) -> list[str]:
         return out + ATOMS[v] + (ATOMS[t] if t else [])
     if cp in CONJOINING:
         return ATOMS[CONJOINING[cp]]
+    if cp in HALFWIDTH:
+        return ATOMS[HALFWIDTH[cp]]
     return ATOMS[chr(cp)]
 
 

@@ -2,7 +2,6 @@
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
     옵션:  --features ss02,-calt     (기능 켜기/끄기)
-    텍스트 안에서  {C} = U+FE00 (대문자 표지),  {l} = U+FE01 (소문자 고정 표지)
 """
 import argparse
 import subprocess
@@ -35,7 +34,6 @@ def main():
     s, line_h, pad = a.size, 1300, 400
     paths, max_w = [], 0
     for i, text in enumerate(a.lines):
-        text = text.replace("{C}", "︀").replace("{l}", "︁")
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
