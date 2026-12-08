@@ -16,6 +16,7 @@
 """
 import argparse
 import copy
+import os
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -212,9 +213,16 @@ def build(style: Style, gsub=None):
     else:
         addOpenTypeFeaturesFromString(font, build_features(order))
     style.out.parent.mkdir(exist_ok=True)
-    font.save(style.out)
+    # 설치된 폰트는 이 파일을 가리키는 링크다. 실행 중인 앱들은 폰트 파일을 메모리에 매핑해 두므로
+    # 제자리에서 덮어쓰면 그 앱들이 바뀐 파일을 읽다가 죽는다(실제로 fcitx5가 죽었음).
+    # 임시 파일에 쓴 뒤 rename으로 바꿔치기하면, 이미 열린 앱은 옛 파일을 계속 안전하게 읽는다.
+    tmp = style.out.with_suffix(".otf.tmp")
+    font.save(tmp)
+    os.replace(tmp, style.out)
     print(f"wrote {style.out}  ({len(order)} glyphs)")
-    shutil.copy(style.out, ROOT / "web" / style.out.name)  # 웹 글쓰기 도구용 사본
+    web_copy = ROOT / "web" / style.out.name  # 웹 글쓰기 도구용 사본
+    shutil.copy(style.out, web_copy.with_suffix(".otf.tmp"))
+    os.replace(web_copy.with_suffix(".otf.tmp"), web_copy)
     return font
 
 
