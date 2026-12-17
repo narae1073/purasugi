@@ -17,7 +17,7 @@
 
 ## 폰트
 
-여섯 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
+여덟 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
 
 | 스타일 | 패밀리 이름 | 글리프 원본 | 임시 도형 | 라틴 |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@
 | 손글씨 | Purasugi Hand Proto | `font/PurasugiHand.ufo` | `hand_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 흘림체 | Purasugi Script Proto | `font/PurasugiScript.ufo` | `script_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 필기체 | Purasugi Cursive Proto | `font/PurasugiCursive.ufo` | `cursive_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
+| 해례 | Purasugi Haerye Proto | `font/PurasugiHaerye.ufo` (아직 없음) | `haerye_glyphs.py` | Noto Sans CJK |
 
 세리프 손편집본은 세리프 UFO를 복사해 둔 것으로, Fontra로만 고친다. `make_template.py`로 다시 만들지 않으므로
 `serif_glyphs.py`를 바꿔도 이 파일은 그대로다 (빈 글리프만 임시 도형으로 채워짐).
@@ -75,6 +76,23 @@
 - 거의 같은 굵기의 펜(모노라인), 16도 기울기. 흘림체처럼 글자끼리 이어진다
 - 획을 짧은 조각들로 그려 합친다. 급하게 휘는 곳에서 윤곽 안쪽이 접혀 생기는 홈을 막기 위해서다
 
+해례는 훈민정음 해례 제자해의 중성(모음) 설명을 읽고, 그 논리를 모음 모양의 규칙으로 옮긴 실험이다. 자음은 고딕 그대로다.
+- 해례는 모음을 "하늘의 쓰임(天之用)", 자음을 "땅의 일(地之功)"로 나눈다 (中是天用陰陽分 / 初迺地功剛柔彰).
+  그래서 자음은 곧고 각진 채 두고 모음만 휘어 흐르게 했다
+- 바탕은 셋이다. 하늘 ㆍ는 둥글고(形之圓), 땅 ㅡ는 평평하고(形之平), 사람 ㅣ는 서 있다(形之立). 둥근 하늘을 점이 아니라 **호(弧)**로 그린다
+- **闔(닫힘) ㅗ ㅜ**: 하늘 호가 두 끝을 땅에 대고 닫힌다 (天地初交, 象取天圓合地平). ㅗ는 땅 위에 얹힌 둥근 지붕, ㅜ는 땅에 매달린 그릇이다
+- **闢(열림) ㅏ ㅓ**: ㅗ·ㅜ에서 닫혀 있던 호가 사람 허리에서 풀려 끝이 열린다 (洪…尙爲闔 / 覃…已闢, 發於事物就人成).
+  ㅏ의 호는 둥글게 휘었다 펴지고(ㅏ는 木 자리, 木曰曲直), ㅓ의 호는 납작한 아치를 그리며 안쪽 아래 땅으로 떨어진다
+- **陽 ㅗ ㅏ는 위로, 陰 ㅜ ㅓ는 아래로 간다** (出天爲陽在上外 / 出於地, 下·內). ㅏ 기둥은 어센더로 솟고, ㅓ 기둥과 ㅜ 그릇은 디센더로 내려간다.
+  그래서 ㅏ와 ㅓ, ㅗ와 ㅜ가 서로 거울에 비친 모양이 아니다
+- **열쇠**: ㅓ는 地四生金, 곧 쇠(金)의 자리이고 闢(열림)이다. 열(闢) + 쇠(金) = 열쇠. 그래서 땅 밑으로 내려간 ㅓ·ㅔ 기둥 끝에
+  열쇠 이빨을 달았다 (소문자만). 이 정서법에서 ㅕ는 ㅇㅓ로 쓰므로, 고리(ㅇ)와 이빨 달린 날(ㅓ)이 나란히 서면 열쇠 모양이 된다
+- ㅡ는 땅이 열려(地闢) 하늘을 받는 얕은 접시이고, ㅣ는 땅을 딛고 하늘로 선 사람이다 (어센더까지)
+- ㅐ ㅔ: ㅣ는 어느 모음에나 따라붙는다(並能相隨). 따라붙는 ㅣ는 짝의 방향을 따라 ㅐ에서는 솟고 ㅔ에서는 내려간다.
+  그래서 ㅔ는 ㅓ 다음에 ㅣ를 쓴 ㅓㅣ와 모양부터 다르다
+- 모음 폭을 자음과 비슷하게 넓혔다. ㅣ만 라틴 l처럼 좁다
+- 아직 UFO를 만들지 않았다. 모양을 `haerye_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style haerye`로 만든다
+
 ### 정서법 (현재)
 
 | 항목 | 결정 | 예 |
@@ -115,21 +133,21 @@
 ./apply.sh    # 그린 글리프로 다시 빌드하고 시스템에 반영 (열린 앱은 재시작)
 ```
 
-- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiSerifEdit.ufo`(세리프 손편집), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다. Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
+- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiSerifEdit.ufo`(세리프 손편집), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다 (해례는 아직 UFO 없이 임시 도형으로만 빌드한다). Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
 - 글리프 이름: `hj_g` = ㄱ 소문자, `hj_g.uc` = ㄱ 대문자 (로마자 대응표는 `font/jamo.py`)
 - 기준선: 소문자 높이 500, 대문자 높이 700 (안내선으로 표시)
 - 회색 `ref.*` 글리프는 크기 비교용 라틴 글자이며 빌드에 쓰이지 않는다.
 - 소문자 글리프에는 ㄱㅏ… 코드를 붙여 두었다. 편집기 미리보기 창에서 `ㄱㅏㄴㅏ`를 쳐서 바로 볼 수 있다.
   대문자는 `/hj_g.uc`처럼 글리프 이름으로 입력한다.
 - 글리프를 비워 두면 그 글자는 임시 도형으로 빌드된다.
-- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script|cursive]`를 실행한다.
+- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script|cursive|haerye]`를 실행한다.
 - Fontra는 `.tools/fontra`에 소스로 설치되어 있다.
 
 ### 빌드 · 미리보기
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python font/build.py                     # → build/ 에 세 스타일 모두
+.venv/bin/python font/build.py                     # → build/ 에 모든 스타일
 .venv/bin/python font/build.py --style serif       # 세리프만
 .venv/bin/python font/preview.py out.png "기존 글. ﾵㅓㅇㅜㄹㅇㅔ ㄱㅏㅅㅅㄷㅏ."
 .venv/bin/python font/preview.py out.png --font serif "세리프 미리보기"
@@ -137,6 +155,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/preview.py out.png --font hand "손글씨 미리보기"
 .venv/bin/python font/preview.py out.png --font script "흘림체 미리보기"
 .venv/bin/python font/preview.py out.png --font cursive "필기체 미리보기"
+.venv/bin/python font/preview.py out.png --font haerye "해례 미리보기"
 ```
 
 ### 시스템 전체 적용 (리눅스)
@@ -179,6 +198,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/script_glyphs.py` | 흘림체 임시 글리프 (이음 획, 모음 고리) |
 | `font/PurasugiCursive.ufo` | **필기체 글리프 원본** |
 | `font/cursive_glyphs.py` | 필기체 임시 글리프 (높이 구역, ℓ·j·e 고리) |
+| `font/haerye_glyphs.py` | 해례 임시 글리프 (자음은 고딕, 모음은 해례 제자해의 天地人·闔闢·陰陽) |
 | `font/build.py` | 폰트와 OpenType 규칙(GSUB) 생성 |
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
@@ -220,7 +240,7 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 - **모아쓰기 → 풀어쓰기 변환**: 붙여 넣은 기존 글을 낱자모 글로 바꿈. 문장 첫 자모는 대문자, 이미 낱자모인 글자는 그대로
 - 화면 키보드 (클릭으로 입력, Shift·Caps 포함)
 - "다른 사람에게 보이는 모습" 미리보기
-- 고딕/세리프/갈고리/손글씨/흘림체/필기체 전환
+- 고딕/세리프/갈고리/손글씨/흘림체/필기체/해례 전환
 - 시스템 한글 입력기는 끄고(영문 상태) 쓴다
 
 ## 언어 (예정)
