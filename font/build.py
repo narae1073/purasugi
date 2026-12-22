@@ -34,7 +34,7 @@ import hook_glyphs
 import hand_glyphs
 import script_glyphs
 import cursive_glyphs
-import haerye_glyphs
+import bangul_glyphs
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,9 +81,9 @@ STYLES = {
     "cursive": Style("Purasugi Cursive Proto", "PurasugiCursiveProto-Regular", ROOT / "font" / "PurasugiCursive.ufo",
                      cursive_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                      latin_slant=cursive_glyphs.SLANT),
-    # 해례: 자음은 고딕, 모음은 손으로 쓴 풀어쓰기 모양
-    "haerye": Style("Purasugi Haerye Proto", "PurasugiHaeryeProto-Regular", ROOT / "font" / "PurasugiHaerye.ufo",
-                    haerye_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
+    # 방울: 자음은 고딕, 모음은 손으로 쓴 풀어쓰기 모양
+    "bangul": Style("Purasugi Bangul Proto", "PurasugiBangulProto-Regular", ROOT / "font" / "PurasugiBangul.ufo",
+                    bangul_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]

@@ -28,7 +28,7 @@
 | 손글씨 | Purasugi Hand Proto | `font/PurasugiHand.ufo` | `hand_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 흘림체 | Purasugi Script Proto | `font/PurasugiScript.ufo` | `script_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 필기체 | Purasugi Cursive Proto | `font/PurasugiCursive.ufo` | `cursive_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
-| 해례 | Purasugi Haerye Proto | `font/PurasugiHaerye.ufo` (아직 없음) | `haerye_glyphs.py` | Noto Sans CJK |
+| 방울 | Purasugi Bangul Proto | `font/PurasugiBangul.ufo` (아직 없음) | `bangul_glyphs.py` | Noto Sans CJK |
 
 세리프 손편집본은 세리프 UFO를 복사해 둔 것으로, Fontra로만 고친다. `make_template.py`로 다시 만들지 않으므로
 `serif_glyphs.py`를 바꿔도 이 파일은 그대로다 (빈 글리프만 임시 도형으로 채워짐).
@@ -76,15 +76,16 @@
 - 거의 같은 굵기의 펜(모노라인), 16도 기울기. 흘림체처럼 글자끼리 이어진다
 - 획을 짧은 조각들로 그려 합친다. 급하게 휘는 곳에서 윤곽 안쪽이 접혀 생기는 홈을 막기 위해서다
 
-해례는 모음만 새로 디자인한 실험이다. 자음은 고딕 그대로다. 처음에는 훈민정음 해례의 모음 설명에서 출발해 이 이름이 붙었지만,
-지금 모음은 **종이에 펜으로 쓴 풀어쓰기 모양**을 고딕 굵기로 옮긴 것이다. 모음마다 모양이 뚜렷이 다르고 손으로 쓰기 쉬운 것이 목표다.
+방울은 모음만 새로 디자인한 스타일이다. 자음은 고딕 그대로다. 모음은 **종이에 펜으로 쓴 풀어쓰기 모양**을 고딕 굵기로 옮긴 것이다.
+모음마다 모양이 뚜렷이 다르고 손으로 쓰기 쉬운 것이 목표다. 이름은 줄에 매달린 방울처럼 생긴 ㆁ에서 왔다.
+(처음에는 훈민정음 해례의 모음 설명에서 출발해 "해례", Purasugi Haerye라고 불렀다)
 - 높이는 원안에 같이 쓴 ㄱ을 자로 삼아 쟀다. 손글씨의 기울기는 곧은 고딕 자음에 맞춰 세웠다
 - ㅏ: 어센더까지 솟은 기둥. 바닥에서 꺾어 올라가 낮은 언덕을 넘는다. ㅓ: ㅏ를 180° 돌린 모양이라 디센더로 내려간다
 - ㅡ: 꼭대기가 오른쪽으로 휜 기둥(어센더까지). ㅗ: 그 기둥을 x높이로 줄여 땅(가로획) 위에 세운 모양
 - ㅜ: 가로획 끝에서 꺾어 허리가 들어갔다가 왼쪽으로 말린다. ㅣ: x높이의 짧은 기둥
 - ㅐ: 곧은 기둥 둘을 사선으로 잇는다(И). ㅔ: 둥근 지붕에 기둥이 매달려 디센더로 내려간다
 - 대문자는 어센더·디센더 없이 대문자 높이 안에 그린다. 그래서 ㅡ는 대문자와 소문자가 거의 같아 보인다 (라틴 I와 l처럼)
-- 아직 UFO를 만들지 않았다. 모양을 `haerye_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style haerye`로 만든다
+- 아직 UFO를 만들지 않았다. 모양을 `bangul_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style bangul`로 만든다
 
 ### 정서법 (현재)
 
@@ -131,7 +132,7 @@
 ./apply.sh    # 그린 글리프로 다시 빌드하고 시스템에 반영 (열린 앱은 재시작)
 ```
 
-- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiSerifEdit.ufo`(세리프 손편집), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다 (해례는 아직 UFO 없이 임시 도형으로만 빌드한다). Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
+- `font/Purasugi.ufo`(고딕), `font/PurasugiSerif.ufo`(세리프), `font/PurasugiSerifEdit.ufo`(세리프 손편집), `font/PurasugiHook.ufo`(갈고리), `font/PurasugiHand.ufo`(손글씨), `font/PurasugiScript.ufo`(흘림체), `font/PurasugiCursive.ufo`(필기체)가 원본이다 (방울은 아직 UFO 없이 임시 도형으로만 빌드한다). Fontra 시작 화면에서 고른다. 처음에는 임시 도형이 들어 있으니 그 위에 덮어 그리면 된다.
 - 글리프 이름: `hj_g` = ㄱ 소문자, `hj_g.uc` = ㄱ 대문자 (로마자 대응표는 `font/jamo.py`)
 - 기준선: 소문자 높이 500, 대문자 높이 700 (안내선으로 표시)
 - 회색 `ref.*` 글리프는 크기 비교용 라틴 글자이며 빌드에 쓰이지 않는다.
@@ -139,7 +140,7 @@
   대문자는 `/hj_g.uc`처럼 글리프 이름으로 입력한다.
 - 정서법에 글자가 늘면 `.venv/bin/python font/make_template.py --add-missing`으로 모든 UFO에 새 글자만 더한다 (그려 둔 글리프는 그대로).
 - 글리프를 비워 두면 그 글자는 임시 도형으로 빌드된다.
-- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script|cursive|haerye]`를 실행한다.
+- 템플릿을 다시 만들려면 해당 UFO를 지우고 `.venv/bin/python font/make_template.py [--style serif|hook|hand|script|cursive|bangul]`를 실행한다.
 - Fontra는 `.tools/fontra`에 소스로 설치되어 있다.
 
 ### 빌드 · 미리보기
@@ -154,7 +155,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/preview.py out.png --font hand "손글씨 미리보기"
 .venv/bin/python font/preview.py out.png --font script "흘림체 미리보기"
 .venv/bin/python font/preview.py out.png --font cursive "필기체 미리보기"
-.venv/bin/python font/preview.py out.png --font haerye "해례 미리보기"
+.venv/bin/python font/preview.py out.png --font bangul "방울 미리보기"
 ```
 
 ### 시스템 전체 적용 (리눅스)
@@ -197,7 +198,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/script_glyphs.py` | 흘림체 임시 글리프 (이음 획, 모음 고리) |
 | `font/PurasugiCursive.ufo` | **필기체 글리프 원본** |
 | `font/cursive_glyphs.py` | 필기체 임시 글리프 (높이 구역, ℓ·j·e 고리) |
-| `font/haerye_glyphs.py` | 해례 임시 글리프 (자음은 고딕, 모음은 손으로 쓴 풀어쓰기 모양) |
+| `font/bangul_glyphs.py` | 방울 임시 글리프 (자음은 고딕, 모음은 손으로 쓴 풀어쓰기 모양) |
 | `font/build.py` | 폰트와 OpenType 규칙(GSUB) 생성 |
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
@@ -240,7 +241,7 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 - **모아쓰기 → 풀어쓰기 변환**: 붙여 넣은 기존 글을 낱자모 글로 바꿈. 문장 첫 자모는 대문자, 이미 낱자모인 글자는 그대로
 - 화면 키보드 (클릭으로 입력, Shift·Caps 포함)
 - "다른 사람에게 보이는 모습" 미리보기
-- 고딕/세리프/갈고리/손글씨/흘림체/필기체/해례 전환
+- 고딕/세리프/갈고리/손글씨/흘림체/필기체/방울 전환
 - 시스템 한글 입력기는 끄고(영문 상태) 쓴다
 
 ## 언어 (예정)

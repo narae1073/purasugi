@@ -2,7 +2,7 @@
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
     옵션:  --features -calt     (기능 켜기/끄기)
-           --font serif              (sans | serif | serifedit | hook | hand | script | cursive | haerye | .otf 경로)
+           --font serif              (sans | serif | serifedit | hook | hand | script | cursive | bangul | .otf 경로)
 """
 import argparse
 import subprocess
@@ -32,7 +32,7 @@ def main():
             "serifedit": BUILD / "PurasugiSerifEditProto.otf",
             "hook": BUILD / "PurasugiHookProto.otf", "hand": BUILD / "PurasugiHandProto.otf",
             "script": BUILD / "PurasugiScriptProto.otf", "cursive": BUILD / "PurasugiCursiveProto.otf",
-            "haerye": BUILD / "PurasugiHaeryeProto.otf"}.get(a.font, Path(a.font))
+            "bangul": BUILD / "PurasugiBangulProto.otf"}.get(a.font, Path(a.font))
     blob = hb.Blob.from_file_path(str(FONT))
     hbfont = hb.Font(hb.Face(blob))
     tt = TTFont(FONT)
