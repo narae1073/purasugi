@@ -17,7 +17,8 @@
 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅋ ㅌ은 소문자만 둥글고 대문자는 직각이다 (라틴 E와 e처럼).
   ㄱ ㄴ ㄷ ㄹ ㅂ ㅋ ㅌ   반원까지는 가지 않게, 모서리 사이에 곧은 부분을 남긴다
   ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
-  ㅊ ㅎ        몸통은 ㅅ, ㅇ과 똑같고, 같은 모자를 몸통 위에 쓴다 (꼭지 끝은 어센더, 대문자는 930)
+  ㅊ           산은 ㅅ과 똑같고 가로획은 ㅈ과 같은 높이다. 꼭지만 몸통 위로 솟는다
+  ㅎ           동그라미는 ㅇ과 똑같고, 모자(가로획과 꼭지)를 그 위에 쓴다 (꼭지 끝은 어센더, 대문자는 930)
   ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
                아치가 솟아 오른쪽을 돌고, 왼쪽 아래로 내려와 정확히 수평인 가로선과 2처럼 만난다
 
@@ -40,8 +41,9 @@ from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 UNIT = 500                            # 아래 도형 치수의 기준이 되는 소문자 높이
 ASCENDER = 796                        # 소문자 기둥 꼭대기 (라틴 l)
 DESCENDER = 229                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이 (라틴 p)
-HAT_GAP = 36                          # ㅊ ㅎ의 모자가 몸통에서 떨어진 거리
-HAT_TOP = {True: 930, False: ASCENDER}    # 모자 꼭지의 끝 (ㆁ 꼬리와 같은 높이)
+HAT_GAP = 36                          # ㅎ의 모자가 동그라미에서 떨어진 거리
+HAT_TOP = {True: 930, False: ASCENDER}    # ㅎ 꼭지의 끝 (ㆁ 꼬리와 같은 높이)
+TICK = 129                            # ㅊ의 꼭지가 몸통 위로 솟는 길이 (소문자 ㅎ의 꼭지와 같다)
 SIDEBEARING = {True: 84, False: 71}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
 NUDGE = {("ㅔ", False): (-22, 0),     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
          ("ㅡ", True): (0, 31)}
@@ -120,13 +122,6 @@ def _clip(path, x0, y0, x1, y1):
 
 
 # ---------- 자음 ----------
-def _hat(c, upper):
-    """ㅊ ㅎ이 같이 쓰는 모자: 몸통 위에 HAT_GAP만큼 띄운 가로획과 그 위의 꼭지. c는 가운데 x"""
-    H = UPPER_H if upper else LOWER_H
-    y, half = H + HAT_GAP + STROKE / 2, 0.85 * H / 2             # 폭은 ㅅ ㅈ과 같다
-    return _union([_Line(c - half, y).to(c + half, y), _Line(c, y).to(c, HAT_TOP[upper])], STROKE)
-
-
 def _consonant(j, upper):
     """둥글린 자음의 윤곽."""
     sw, h = STROKE, STROKE / 2
@@ -158,7 +153,9 @@ def _consonant(j, upper):
         ring = pathops.Path()
         SANS.draw("ㅇ", upper, ring.getPen())
         x0, _, x1, _ = ring.bounds
-        return pathops.op(ring, _hat((x0 + x1) / 2, upper), pathops.PathOp.UNION, clockwise=False)
+        c, half, y = (x0 + x1) / 2, 0.85 * H / 2, H + HAT_GAP + h        # 가로획의 폭은 ㅅ ㅈ ㅊ과 같다
+        hat = _union([_Line(c - half, y).to(c + half, y), _Line(c, y).to(c, HAT_TOP[upper])], sw)
+        return pathops.op(ring, hat, pathops.PathOp.UNION, clockwise=False)
     if j in "ㅅㅈㅊ":
         w = 0.85 * H - sw
         c, y = w / 2, top if j == "ㅈ" else H             # 두 다리가 갈라지는 꼭대기. ㅊ의 산은 ㅅ과 같다
@@ -168,12 +165,11 @@ def _consonant(j, upper):
             dx, dy = foot[0] - bend[0], foot[1] - bend[1]
             lines.append(_Line(c, y).curve((c, y * .62), bend, foot)
                          .to(foot[0] + dx * .5, foot[1] + dy * .5))       # 기준선 아래까지 늘였다가 자른다
-        if j == "ㅈ":
-            lines.append(_bent((-h, y), (w + h, y)))
+        if j != "ㅅ":                                  # ㅊ의 가로획은 ㅈ과 같은 높이. 꼭지만 몸통 위로 솟는다
+            lines.append(_bent((-h, top), (w + h, top)))
         path = _clip(_union(lines, sw), -100 * s, 0, w + 100 * s, H)
-        if j == "ㅊ":                                  # 산은 ㅅ 그대로. 꼭대기를 모자까지 곧게 잇는다
-            for part in (_Line(c, H - 5).to(c, H + HAT_GAP + h).outline(sw), _hat(c, upper)):
-                path = pathops.op(path, part, pathops.PathOp.UNION, clockwise=False)
+        if j == "ㅊ":
+            path = pathops.op(path, _Line(c, top).to(c, H + TICK).outline(sw), pathops.PathOp.UNION, clockwise=False)
         return path
     if j == "ㅁ":                                      # 손으로 쓴 ㅁ 일곱 개의 평균을 다듬은 것
         apex, right, bow = 0.936 * H - h, 380 * s, 298 * s       # 아치 꼭대기, 오른쪽 끝과 그 높이
