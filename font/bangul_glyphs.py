@@ -35,6 +35,7 @@ import spacing
 from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 
 SIDEBEARING = {True: 80, False: 65}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
+NUDGE = {("ㅔ", False): (-20, 0)}     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
 ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans 라틴 l 796, 몸통 543 비율에 맞춤)
 DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
@@ -269,6 +270,8 @@ def _spacing():
     """(옆모습, 글자별 좌우 여백, 커닝). 윤곽에서 계산하므로 모양을 고치면 저절로 바뀐다."""
     shapes = {(j, u): spacing.profile(lambda pen, j=j, u=u: _outline(j, u, pen)) for j, _ in J.BASE for u in (False, True)}
     side, kern = spacing.solve(shapes, SIDEBEARING, {False: LOWER_H, True: UPPER_H})
+    for g, (dl, dr) in NUDGE.items():
+        side[g] = (side[g][0] + dl, side[g][1] + dr)
     return shapes, side, kern
 
 
