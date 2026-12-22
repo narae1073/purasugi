@@ -16,8 +16,8 @@
 자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 크게 둥글린다. ㅍ ㅎ ㅇ ㆁ은 고딕 그대로다.
   ㄱ ㄴ ㄷ ㄹ ㅂ ㅋ ㅌ   반원까지는 가지 않게, 모서리 사이에 곧은 부분을 남긴다
   ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
-  ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 모양 (히브리어 멤 מ에서 출발). 왼쪽 다리에서 아치가 솟아
-               오른쪽을 돌고, 왼쪽 아래에 발을 찍은 뒤 2처럼 오른쪽으로 빠진다. 기울기는 다른 글자처럼 세웠다
+  ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
+               아치가 솟아 오른쪽을 돌고, 왼쪽 아래로 내려와 정확히 수평인 가로선과 2처럼 만난다
 
 굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
@@ -89,15 +89,19 @@ def _union(lines, sw):
     return path
 
 
-def _clip(path, x0, y0, x1, y1):
-    """상자 밖으로 삐져나온 사선 끝을 평평하게 자른다."""
+def _box(x0, y0, x1, y1):
     box = pathops.Path()
     box.moveTo(x0, y0)
     box.lineTo(x1, y0)
     box.lineTo(x1, y1)
     box.lineTo(x0, y1)
     box.close()
-    return pathops.op(path, box, pathops.PathOp.INTERSECTION, clockwise=False)
+    return box
+
+
+def _clip(path, x0, y0, x1, y1):
+    """상자 밖으로 삐져나온 사선 끝을 평평하게 자른다."""
+    return pathops.op(path, _box(x0, y0, x1, y1), pathops.PathOp.INTERSECTION, clockwise=False)
 
 
 # ---------- 자음 ----------
@@ -142,15 +146,24 @@ def _consonant(j, upper):
         if j == "ㅊ":
             lines.append(_bent((c, H), (c, y)))
         return _clip(_union(lines, sw), -100 * s, 0, w + 100 * s, H)
-    if j == "ㅁ":                                      # 손으로 쓴 ㅁ 일곱 개의 평균
-        P = lambda x, y: (x * s, y * s)
-        return _clip(_union([
-            _Line(*P(-26, 525)).curve(P(-6, 440), P(0, 350), P(0, 250)).to(0, -20),            # 다리
-            _Line(*P(0, 195)).curve(P(50, 330), P(125, 428), P(228, 428))                      # 솟아서 오른쪽을 돌아
-            .curve(P(305, 428), P(382, 365), P(382, 280))
-            .curve(P(382, 190), P(280, 50), P(115, 12)),                                       # 왼쪽 아래로 발을 찍고
-            _Line(*P(185, 35.5)).curve(P(258, 68), P(340, 90), P(450, 90)),                    # 온 길에서 갈라져 오른쪽으로
-        ], sw), -100 * s, 0, 600 * s, H)
+    if j == "ㅁ":                                      # 손으로 쓴 ㅁ 일곱 개의 평균을 다듬은 것
+        apex, right, bow = 0.936 * H - h, 380 * s, 298 * s       # 아치 꼭대기, 오른쪽 끝과 그 높이
+        x0, x1 = 112 * s, 440 * s                                # 아래 가로선의 왼쪽·오른쪽 끝
+        a = math.radians(37)                                     # 사선이 가로선에 닿는 각도
+        cos, sin = math.cos(a), math.sin(a)
+        # 사선의 윗변이 가로선 왼쪽 끝의 윗모서리를 지나게 한다 (숫자 2의 왼쪽 아래처럼)
+        qx, qy = x0 + h * sin, sw - h * cos
+        vy = qy + (right - qx) * sin / cos                       # 사선을 늘이면 오른쪽 끝 수직선과 만나는 높이
+        bend = 165 * s                                           # 그 만나는 점에서 굽이가 끝나는 곳까지
+        arch = (_Line(0, 200 * s).curve((45 * s, 335 * s), (125 * s, apex), (228 * s, apex))
+                .curve((312 * s, apex), (right, bow + (apex - bow) * .55), (right, bow))
+                .curve((right, bow - (bow - vy) * .72), (right - bend * .42 * cos, vy - bend * .42 * sin),
+                       (right - bend * cos, vy - bend * sin))
+                .to(qx - 90 * cos, qy - 90 * sin))
+        two = pathops.op(_clip(arch.outline(sw), -h, 0, right + h, H),       # 사선이 왼쪽·아래로 삐져나온 부분을
+                         _box(h, -10, x0, qy + 40), pathops.PathOp.DIFFERENCE, clockwise=False)      # 잘라 낸다
+        return pathops.op(_union([_Line(0, 0).to(0, H), _Line(x0, h).to(x1, h)], sw), two,
+                          pathops.PathOp.UNION, clockwise=False)
     raise KeyError(j)
 
 
