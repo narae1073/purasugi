@@ -11,9 +11,10 @@
   ㅣ  x높이의 짧은 기둥
   ㅐ  곧은 기둥 둘을 왼쪽 아래에서 오른쪽 위로 잇는 사선 (И)
   ㅔ  둥근 지붕에 기둥이 매달려 디센더까지 내려간다. 지붕 오른쪽 끝은 중간에서 멈춰 안으로 살짝 말린다
-대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다.
+대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다. ㅔ만 지붕을 직각으로 꺾는다.
 
-자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 크게 둥글린다. ㅍ ㅎ ㅇ ㆁ은 고딕 그대로다.
+자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 둥글린다. ㅍ ㅎ ㅇ ㆁ은 고딕 그대로다.
+ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅋ ㅌ은 소문자만 둥글고 대문자는 직각이다 (라틴 E와 e처럼).
   ㄱ ㄴ ㄷ ㄹ ㅂ ㅋ ㅌ   반원까지는 가지 않게, 모서리 사이에 곧은 부분을 남긴다
   ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
   ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
@@ -34,6 +35,7 @@ ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans �
 DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
 ROUNDED = set("ㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌ")
+SQUARE_CAPS = set("ㄱㄴㄷㄹㅁㅂㅋㅌ")         # 대문자는 직각 (고딕 대문자 그대로)
 
 
 # ---------- 중심선 → 윤곽 ----------
@@ -224,6 +226,9 @@ def _vowel(j, upper):
         ], sw), -h, 0, w + h, H)
     if j == "ㅔ":
         y, x = H - h, 165 * s                         # x = 매달린 기둥 자리
+        if upper:                                     # 대문자는 직각. 지붕 오른쪽 끝이 곧게 내려오다 중간에서 멈춘다
+            w = 390 * s
+            return _union([_Line(0, y).to(w + h, y), _Line(x, y).to(x, 0), _Line(w, y).to(w, 0.38 * H)], sw)
         return _union([
             _Line(0, y - 55 * s).curve((55 * s, y - 15 * s), (110 * s, y), (195 * s, y))
             .curve((340 * s, y), (400 * s, y - 80 * s), (400 * s, y - 185 * s))
@@ -246,10 +251,10 @@ class _Shift:
 def draw(jamo: str, upper: bool, pen) -> int:
     if jamo in VOWELS:
         path = _vowel(jamo, upper)
-    elif jamo in ROUNDED:
+    elif jamo in ROUNDED and not (upper and jamo in SQUARE_CAPS):
         path = _consonant(jamo, upper)
     else:
-        return SANS.draw(jamo, upper, pen)       # ㅍ ㅎ ㅇ ㆁ은 고딕 그대로
+        return SANS.draw(jamo, upper, pen)       # ㅍ ㅎ ㅇ ㆁ과 직각 대문자는 고딕 그대로
     xmin, _, xmax, _ = path.bounds
     sb = SIDEBEARING[upper]
     path.draw(Qu2CuPen(_Shift(pen, sb - xmin), max_err=1.0, all_cubic=True))
