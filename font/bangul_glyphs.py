@@ -1,7 +1,7 @@
-"""방울 임시 글리프: 자음은 고딕 그대로, 모음은 손으로 쓴 풀어쓰기 모양.
+"""방울 임시 글리프: 둥글린 자음 + 손으로 쓴 풀어쓰기 모음.
 
 모음 여덟 자는 종이에 펜으로 쓴 원안(2026-12)을 고딕 굵기로 옮긴 것이다. 원안의 높이는 같이 쓴 ㄱ을 자로 삼아 쟀고,
-손글씨의 기울기는 곧은 고딕 자음에 맞춰 세웠다.
+손글씨의 기울기는 곧게 선 자음에 맞춰 세웠다.
 
   ㅏ  어센더까지 솟은 기둥. 바닥에서 꺾어 올라가 낮은 언덕을 넘어 내려온다
   ㅓ  ㅏ를 180° 돌린 모양. 그릇을 지나 꼭대기에서 꺾어 디센더까지 내려간다
@@ -12,6 +12,12 @@
   ㅐ  곧은 기둥 둘을 왼쪽 아래에서 오른쪽 위로 잇는 사선 (И)
   ㅔ  둥근 지붕에 기둥이 매달려 디센더까지 내려간다. 지붕 오른쪽 끝은 중간에서 멈춰 안으로 살짝 말린다
 대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다.
+
+자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 크게 둥글린다. ㅍ ㅎ ㅇ ㆁ은 고딕 그대로다.
+  ㄱ ㄴ ㅋ      모서리 하나를 크게 둥글린다
+  ㄷ ㅌ ㄹ ㅂ   모서리 둘이 만나 반원이 된다 (ㄷ은 C, ㅂ은 U에 가로획)
+  ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
+  ㅁ           히브리어 멤(מ). 꺾인 왼쪽 다리에서 지붕이 솟아 오른쪽을 둥글게 감싸고, 왼쪽 아래는 트여 있다
 
 굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
@@ -27,6 +33,7 @@ SIDEBEARING = {True: 70, False: 55}   # 고딕과 같게
 ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans 라틴 l 796, 몸통 543 비율에 맞춤)
 DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
+ROUNDED = set("ㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌ")
 
 
 # ---------- 중심선 → 윤곽 ----------
@@ -56,6 +63,25 @@ class _Line:
         return q
 
 
+def _bent(*pts):
+    """꺾은선. 점이 (x, y, r)이면 그 모서리를 r만큼 앞뒤에서 잘라 원호로 잇는다."""
+    ln = _Line(*pts[0])
+    for i in range(1, len(pts)):
+        x, y, *r = pts[i]
+        if not r:
+            ln.to(x, y)
+            continue
+        r = r[0]
+        (ax, ay), (bx, by) = pts[i - 1][:2], pts[i + 1][:2]
+        d0, d1 = math.hypot(x - ax, y - ay), math.hypot(bx - x, by - y)
+        ux, uy, vx, vy = (x - ax) / d0, (y - ay) / d0, (bx - x) / d1, (by - y) / d1
+        turn = math.acos(max(-1, min(1, ux * vx + uy * vy)))
+        k = r * (1 - 4 / 3 * math.tan(turn / 4) / math.tan(turn / 2))     # 꼭짓점에서 제어점까지
+        ln.to(x - ux * r, y - uy * r)
+        ln.curve((x - ux * k, y - uy * k), (x + vx * k, y + vy * k), (x + vx * r, y + vy * r))
+    return ln
+
+
 def _union(lines, sw):
     path = pathops.Path()
     for ln in lines:
@@ -72,6 +98,59 @@ def _clip(path, x0, y0, x1, y1):
     box.lineTo(x0, y1)
     box.close()
     return pathops.op(path, box, pathops.PathOp.INTERSECTION, clockwise=False)
+
+
+# ---------- 자음 ----------
+def _consonant(j, upper):
+    """둥글린 자음의 윤곽."""
+    sw, h = STROKE, STROKE / 2
+    H = UPPER_H if upper else LOWER_H
+    s = H / LOWER_H
+    top, mid = H - h, H / 2                           # 위 가로획, 가운데 가로획의 중심선
+    w = 0.75 * H - sw                                 # 고딕과 같은 폭 (세로획 중심선 사이)
+    R = 200 * s                                       # 큰 모서리
+    half, quarter = mid - h, (mid - h) / 2            # 높이 전체를 도는 반원, 높이 절반을 도는 반원
+
+    if j == "ㄱ":
+        return _union([_bent((-h, top), (w, top, R), (w, 0))], sw)
+    if j == "ㅋ":
+        return _union([_bent((-h, top), (w, top, R), (w, 0)), _bent((-h, mid), (w, mid))], sw)
+    if j == "ㄴ":
+        return _union([_bent((0, H), (0, h, R), (w + h, h))], sw)
+    if j in "ㄷㅌ":
+        lines = [_bent((w + h, top), (0, top, half), (0, h, half), (w + h, h))]
+        if j == "ㅌ":
+            lines.append(_bent((0, mid), (w + h - 10 * s, mid)))
+        return _union(lines, sw)
+    if j == "ㄹ":
+        return _union([_bent((-h, top), (w, top, quarter), (w, mid, quarter),
+                             (0, mid, quarter), (0, h, quarter), (w + h, h))], sw)
+    if j == "ㅂ":
+        return _union([_bent((0, H), (0, h, w / 2), (w, h, w / 2), (w, H)),
+                       _bent((0, mid + 20 * s), (w, mid + 20 * s))], sw)
+    if j in "ㅅㅈㅊ":
+        w = 0.85 * H - sw
+        c, y = w / 2, {"ㅅ": H, "ㅈ": top, "ㅊ": 0.8 * (H - sw) + h}[j]     # 두 다리가 갈라지는 꼭대기
+        lines = []
+        for side in (-1, 1):
+            foot, bend = (c + side * c, 0), (c + side * c * .48, y * .30)
+            dx, dy = foot[0] - bend[0], foot[1] - bend[1]
+            lines.append(_Line(c, y).curve((c, y * .62), bend, foot)
+                         .to(foot[0] + dx * .5, foot[1] + dy * .5))       # 기준선 아래까지 늘였다가 자른다
+        if j != "ㅅ":
+            lines.append(_bent((-h, y), (w + h, y)))
+        if j == "ㅊ":
+            lines.append(_bent((c, H), (c, y)))
+        return _clip(_union(lines, sw), -100 * s, 0, w + 100 * s, H)
+    if j == "ㅁ":
+        right = 345 * s
+        return _clip(_union([
+            _bent((-5 * s, H + 20), (62 * s, 300 * s, 50 * s), (15 * s, -20)),               # 꺾인 왼쪽 다리
+            _Line(56 * s, 270 * s).curve((75 * s, 395 * s), (125 * s, top), (200 * s, top))  # 솟는 지붕과 오른쪽
+            .curve((300 * s, top), (right, top - 80 * s), (right, mid))
+            .curve((right, h + 75 * s), (300 * s, h), (215 * s, h)).to(150 * s, h),
+        ], sw), -100 * s, 0, right + h, H)
+    raise KeyError(j)
 
 
 # ---------- 모음 ----------
@@ -151,9 +230,12 @@ class _Shift:
 
 
 def draw(jamo: str, upper: bool, pen) -> int:
-    if jamo not in VOWELS:
-        return SANS.draw(jamo, upper, pen)       # 자음은 고딕 그대로
-    path = _vowel(jamo, upper)
+    if jamo in VOWELS:
+        path = _vowel(jamo, upper)
+    elif jamo in ROUNDED:
+        path = _consonant(jamo, upper)
+    else:
+        return SANS.draw(jamo, upper, pen)       # ㅍ ㅎ ㅇ ㆁ은 고딕 그대로
     xmin, _, xmax, _ = path.bounds
     sb = SIDEBEARING[upper]
     path.draw(Qu2CuPen(_Shift(pen, sb - xmin), max_err=1.0, all_cubic=True))
