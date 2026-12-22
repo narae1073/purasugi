@@ -1,7 +1,7 @@
 """해례 임시 글리프: 자음은 고딕 그대로, 모음은 손으로 쓴 풀어쓰기 모양.
 
 모음 여덟 자는 종이에 펜으로 쓴 원안(2026-12)을 고딕 굵기로 옮긴 것이다. 원안의 높이는 같이 쓴 ㄱ을 자로 삼아 쟀고,
-손글씨의 기울기는 곧은 고딕 자음에 맞춰 세웠다(ㅐ만 원안처럼 기운 채 둔다).
+손글씨의 기울기는 곧은 고딕 자음에 맞춰 세웠다.
 
   ㅏ  어센더까지 솟은 기둥. 바닥에서 꺾어 올라가 낮은 언덕을 넘어 내려온다
   ㅓ  ㅏ를 180° 돌린 모양. 그릇을 지나 꼭대기에서 꺾어 디센더까지 내려간다
@@ -9,12 +9,14 @@
   ㅗ  x높이로 줄인 ㅡ를 땅(가로획) 위에 세운 모양
   ㅜ  가로획 끝에서 꺾어 허리가 들어갔다가 왼쪽으로 말리는 모양
   ㅣ  x높이의 짧은 기둥
-  ㅐ  꺾은선 세 개 (И)
+  ㅐ  곧은 기둥 둘을 왼쪽 아래에서 오른쪽 위로 잇는 사선 (И)
   ㅔ  둥근 지붕에 기둥이 매달려 디센더까지 내려간다. 지붕 오른쪽 끝은 중간에서 멈춰 안으로 살짝 말린다
 대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다.
 
 굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
+import math
+
 import pathops
 from fontTools.pens.qu2cuPen import Qu2CuPen
 
@@ -46,10 +48,10 @@ class _Line:
         self.cur = end
         return self
 
-    def outline(self, sw, join=pathops.LineJoin.ROUND_JOIN):
+    def outline(self, sw):
         q = pathops.Path()
         q.addPath(self.p)
-        q.stroke(sw, pathops.LineCap.BUTT_CAP, join, 10)
+        q.stroke(sw, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
         q.convertConicsToQuads()
         return q
 
@@ -61,14 +63,13 @@ def _union(lines, sw):
     return path
 
 
-def _clip(path, y0, y1):
-    """꺾은선의 뾰족한 끝을 y0..y1에서 평평하게 자른다."""
-    x0, _, x1, _ = path.bounds
+def _clip(path, x0, y0, x1, y1):
+    """상자 밖으로 삐져나온 사선 끝을 평평하게 자른다."""
     box = pathops.Path()
-    box.moveTo(x0 - 10, y0)
-    box.lineTo(x1 + 10, y0)
-    box.lineTo(x1 + 10, y1)
-    box.lineTo(x0 - 10, y1)
+    box.moveTo(x0, y0)
+    box.lineTo(x1, y0)
+    box.lineTo(x1, y1)
+    box.lineTo(x0, y1)
     box.close()
     return pathops.op(path, box, pathops.PathOp.INTERSECTION, clockwise=False)
 
@@ -91,7 +92,7 @@ def _vowel(j, upper):
             _Line(0, 0).to(0, length),
             _Line(-20, y0 - 20 * m).to(w * .5, y0 + m * w * .5)
             .curve((w * .68, y0 + m * w * .68), (w, peak * 1.12), (w, peak * .52)).to(w, 0),
-        ], sw), 0, length)
+        ], sw), -h, 0, w + h, length)
         return path if j == "ㅏ" else path.transform(-1, 0, 0, -1, 0, H)
     if j == "ㅣ":
         return _union([_Line(0, 0).to(0, H)], sw)
@@ -117,11 +118,17 @@ def _vowel(j, upper):
             .curve((waist[0] + dx * .08, waist[1] + dy * .08), (waist[0] - 5 * s, 235 * s), (235 * s, 215 * s))
             .curve((330 * s, 180 * s), (325 * s, h), (165 * s, h))
             .curve((105 * s, h), (55 * s, h + 12 * s), (10 * s, h + 45 * s)),
-        ], sw), 0, H)
-    if j == "ㅐ":                                      # 양 끝을 넉넉히 늘여 그리고 0..H에서 자른다
-        lean = 95 * s / (H - h)                       # 원안의 기울기
-        zig = _Line(-60 * lean, H + 60).to(95 * s, h).to(325 * s, H - h).to(420 * s + 60 * lean, -60)
-        return _clip(zig.outline(sw, pathops.LineJoin.MITER_JOIN), 0, H)
+        ], sw), -100, 0, 500 * s, H)
+    if j == "ㅐ":
+        # 곧은 기둥 둘을 사선으로 잇는다. 사선의 아랫변은 왼쪽 기둥 바닥 모서리에서, 윗변은 오른쪽 기둥 꼭대기 모서리에서 시작
+        w = 350 * s
+        a = math.atan2(H, w - sw) - math.asin(sw / math.hypot(w - sw, H))
+        dx, dy = math.cos(a) * H, math.sin(a) * H
+        return _clip(_union([
+            _Line(0, 0).to(0, H),
+            _Line(w / 2 - dx, H / 2 - dy).to(w / 2 + dx, H / 2 + dy),
+            _Line(w, 0).to(w, H),
+        ], sw), -h, 0, w + h, H)
     if j == "ㅔ":
         y, x = H - h, 165 * s                         # x = 매달린 기둥 자리
         return _union([
