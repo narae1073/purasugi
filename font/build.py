@@ -81,7 +81,7 @@ STYLES = {
     "cursive": Style("Purasugi Cursive Proto", "PurasugiCursiveProto-Regular", ROOT / "font" / "PurasugiCursive.ufo",
                      cursive_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                      latin_slant=cursive_glyphs.SLANT),
-    # 방울: 둥글린 자음(ㅁ은 히브리어 멤) + 손으로 쓴 풀어쓰기 모음
+    # 방울: 둥글린 자음(ㅁ은 손으로 쓴 멤 모양) + 손으로 쓴 풀어쓰기 모음
     "bangul": Style("Purasugi Bangul Proto", "PurasugiBangulProto-Regular", ROOT / "font" / "PurasugiBangul.ufo",
                     bangul_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
 }

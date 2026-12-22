@@ -14,10 +14,10 @@
 대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다.
 
 자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 크게 둥글린다. ㅍ ㅎ ㅇ ㆁ은 고딕 그대로다.
-  ㄱ ㄴ ㅋ      모서리 하나를 크게 둥글린다
-  ㄷ ㅌ ㄹ ㅂ   모서리 둘이 만나 반원이 된다 (ㄷ은 C, ㅂ은 U에 가로획)
+  ㄱ ㄴ ㄷ ㄹ ㅂ ㅋ ㅌ   반원까지는 가지 않게, 모서리 사이에 곧은 부분을 남긴다
   ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
-  ㅁ           히브리어 멤(מ). 꺾인 왼쪽 다리에서 지붕이 솟아 오른쪽을 둥글게 감싸고, 왼쪽 아래는 트여 있다
+  ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 모양 (히브리어 멤 מ에서 출발). 왼쪽 다리에서 아치가 솟아
+               오른쪽을 돌고, 왼쪽 아래에 발을 찍은 뒤 2처럼 오른쪽으로 빠진다. 기울기는 다른 글자처럼 세웠다
 
 굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
@@ -108,8 +108,8 @@ def _consonant(j, upper):
     s = H / LOWER_H
     top, mid = H - h, H / 2                           # 위 가로획, 가운데 가로획의 중심선
     w = 0.75 * H - sw                                 # 고딕과 같은 폭 (세로획 중심선 사이)
-    R = 200 * s                                       # 큰 모서리
-    half, quarter = mid - h, (mid - h) / 2            # 높이 전체를 도는 반원, 높이 절반을 도는 반원
+    # 모서리 반지름. 완전한 반원(ㄷ 210, ㄹ 105, ㅂ 147)의 80%쯤이라 가운데에 곧은 부분이 남는다
+    R, r_bar, r_cup = 160 * s, 84 * s, 116 * s        # ㄱㄴㄷㅋㅌ, ㄹ, ㅂ
 
     if j == "ㄱ":
         return _union([_bent((-h, top), (w, top, R), (w, 0))], sw)
@@ -118,16 +118,16 @@ def _consonant(j, upper):
     if j == "ㄴ":
         return _union([_bent((0, H), (0, h, R), (w + h, h))], sw)
     if j in "ㄷㅌ":
-        lines = [_bent((w + h, top), (0, top, half), (0, h, half), (w + h, h))]
+        lines = [_bent((w + h, top), (0, top, R), (0, h, R), (w + h, h))]
         if j == "ㅌ":
             lines.append(_bent((0, mid), (w + h - 10 * s, mid)))
         return _union(lines, sw)
     if j == "ㄹ":
-        return _union([_bent((-h, top), (w, top, quarter), (w, mid, quarter),
-                             (0, mid, quarter), (0, h, quarter), (w + h, h))], sw)
+        return _union([_bent((-h, top), (w, top, r_bar), (w, mid, r_bar),
+                             (0, mid, r_bar), (0, h, r_bar), (w + h, h))], sw)
     if j == "ㅂ":
-        return _union([_bent((0, H), (0, h, w / 2), (w, h, w / 2), (w, H)),
-                       _bent((0, mid + 20 * s), (w, mid + 20 * s))], sw)
+        return _union([_bent((0, H), (0, h, r_cup), (w, h, r_cup), (w, H)),
+                       _bent((0, mid + 10 * s), (w, mid + 10 * s))], sw)
     if j in "ㅅㅈㅊ":
         w = 0.85 * H - sw
         c, y = w / 2, {"ㅅ": H, "ㅈ": top, "ㅊ": 0.8 * (H - sw) + h}[j]     # 두 다리가 갈라지는 꼭대기
@@ -142,14 +142,15 @@ def _consonant(j, upper):
         if j == "ㅊ":
             lines.append(_bent((c, H), (c, y)))
         return _clip(_union(lines, sw), -100 * s, 0, w + 100 * s, H)
-    if j == "ㅁ":
-        right = 345 * s
+    if j == "ㅁ":                                      # 손으로 쓴 ㅁ 일곱 개의 평균
+        P = lambda x, y: (x * s, y * s)
         return _clip(_union([
-            _bent((-5 * s, H + 20), (62 * s, 300 * s, 50 * s), (15 * s, -20)),               # 꺾인 왼쪽 다리
-            _Line(56 * s, 270 * s).curve((75 * s, 395 * s), (125 * s, top), (200 * s, top))  # 솟는 지붕과 오른쪽
-            .curve((300 * s, top), (right, top - 80 * s), (right, mid))
-            .curve((right, h + 75 * s), (300 * s, h), (215 * s, h)).to(150 * s, h),
-        ], sw), -100 * s, 0, right + h, H)
+            _Line(*P(-26, 525)).curve(P(-6, 440), P(0, 350), P(0, 250)).to(0, -20),            # 다리
+            _Line(*P(0, 195)).curve(P(50, 330), P(125, 428), P(228, 428))                      # 솟아서 오른쪽을 돌아
+            .curve(P(305, 428), P(382, 365), P(382, 280))
+            .curve(P(382, 190), P(280, 50), P(115, 12)),                                       # 왼쪽 아래로 발을 찍고
+            _Line(*P(185, 35.5)).curve(P(258, 68), P(340, 90), P(450, 90)),                    # 온 길에서 갈라져 오른쪽으로
+        ], sw), -100 * s, 0, 600 * s, H)
     raise KeyError(j)
 
 
