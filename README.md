@@ -90,7 +90,7 @@
 - 대문자는 어센더·디센더 없이 대문자 높이 안에 그린다
 - 글자 사이 간격은 윤곽에서 계산한다(`font/spacing.py`). 두 글자 사이의 빈 면적이 고르게 되도록 글자별 좌우 여백을 정하고,
   여백만으로 안 맞는 쌍은 커닝(GPOS `kern`)으로 보정한다. 모양을 고치면 간격도 저절로 다시 계산된다.
-  간격을 손보려면 `bangul_glyphs.py`의 `SIDEBEARING`(전체), `NUDGE`(글자 하나의 왼쪽·오른쪽), `PAIR_NUDGE`(두 글자 사이. 지금은 ㄴㄱ를 좁힌다)나 `spacing.py` 맨 위의 값(`OVERHANG` = ㅡ의 갈고리가 옆 글자를 덮는 한도 등)을 고친다
+  간격을 손보려면 `bangul_glyphs.py`의 `SIDEBEARING`(전체), `NUDGE`(글자 하나의 왼쪽·오른쪽), `PAIR_NUDGE`(두 글자 사이. 지금은 ㄴㄱ와 ㄴㅋ를 좁힌다)나 `spacing.py` 맨 위의 값(`OVERHANG` = ㅡ의 갈고리가 옆 글자를 덮는 한도 등)을 고친다
 - 아직 UFO를 만들지 않았다. 모양을 `bangul_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style bangul`로 만든다
 
 ### 정서법 (현재)
