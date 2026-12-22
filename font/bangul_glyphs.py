@@ -23,14 +23,18 @@
 굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
 import math
+from functools import lru_cache
 
 import pathops
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.qu2cuPen import Qu2CuPen
 
+import jamo as J
 import placeholder_glyphs as SANS
+import spacing
 from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 
-SIDEBEARING = {True: 70, False: 55}   # 고딕과 같게
+SIDEBEARING = {True: 80, False: 65}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
 ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans 라틴 l 796, 몸통 543 비율에 맞춤)
 DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
@@ -248,14 +252,36 @@ class _Shift:
     def endPath(self): self.out.endPath()
 
 
-def draw(jamo: str, upper: bool, pen) -> int:
+def _outline(jamo, upper, pen):
+    """여백을 정하기 전의 윤곽을 그린다 (왼쪽 끝 위치는 글자마다 다르다)."""
     if jamo in VOWELS:
         path = _vowel(jamo, upper)
     elif jamo in ROUNDED and not (upper and jamo in SQUARE_CAPS):
         path = _consonant(jamo, upper)
     else:
-        return SANS.draw(jamo, upper, pen)       # ㅍ ㅎ ㅇ ㆁ과 직각 대문자는 고딕 그대로
-    xmin, _, xmax, _ = path.bounds
-    sb = SIDEBEARING[upper]
-    path.draw(Qu2CuPen(_Shift(pen, sb - xmin), max_err=1.0, all_cubic=True))
-    return round(xmax - xmin + 2 * sb)
+        SANS.draw(jamo, upper, pen)              # ㅍ ㅎ ㅇ ㆁ과 직각 대문자는 고딕 그대로
+        return
+    path.draw(Qu2CuPen(pen, max_err=1.0, all_cubic=True))
+
+
+@lru_cache(maxsize=None)
+def _spacing():
+    """(옆모습, 글자별 좌우 여백, 커닝). 윤곽에서 계산하므로 모양을 고치면 저절로 바뀐다."""
+    shapes = {(j, u): spacing.profile(lambda pen, j=j, u=u: _outline(j, u, pen)) for j, _ in J.BASE for u in (False, True)}
+    side, kern = spacing.solve(shapes, SIDEBEARING, {False: LOWER_H, True: UPPER_H})
+    return shapes, side, kern
+
+
+def draw(jamo: str, upper: bool, pen) -> int:
+    shapes, side, _ = _spacing()
+    left, right = side[jamo, upper]
+    bounds = BoundsPen(None)
+    _outline(jamo, upper, bounds)
+    xmin, _, xmax, _ = bounds.bounds
+    _outline(jamo, upper, _Shift(pen, left - xmin))
+    return round(xmax - xmin) + left + right
+
+
+def kerning():
+    """{((왼쪽 자모, 대문자?), (오른쪽 자모, 대문자?)): 값}"""
+    return _spacing()[2]

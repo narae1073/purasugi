@@ -88,6 +88,9 @@
 - ㅐ: 곧은 기둥 둘을 사선으로 잇는다(И). ㅔ: 둥근 지붕에 기둥이 매달려 디센더로 내려간다
 - 대문자 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅋ ㅌ은 둥글리지 않고 직각이다(고딕 대문자와 같음). ㅔ도 대문자는 지붕을 직각으로 꺾는다. 라틴 E와 e처럼 대소문자가 모양으로도 구분된다
 - 대문자는 어센더·디센더 없이 대문자 높이 안에 그린다. 그래서 ㅡ는 대문자와 소문자가 거의 같아 보인다 (라틴 I와 l처럼)
+- 글자 사이 간격은 윤곽에서 계산한다(`font/spacing.py`). 두 글자 사이의 빈 면적이 고르게 되도록 글자별 좌우 여백을 정하고,
+  여백만으로 안 맞는 쌍은 커닝(GPOS `kern`)으로 보정한다. 모양을 고치면 간격도 저절로 다시 계산된다.
+  간격을 손보려면 `bangul_glyphs.py`의 `SIDEBEARING`(전체)이나 `spacing.py` 맨 위의 값(`OVERHANG` = ㅡ의 갈고리가 옆 글자를 덮는 한도 등)을 고친다
 - 아직 UFO를 만들지 않았다. 모양을 `bangul_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style bangul`로 만든다
 
 ### 정서법 (현재)
@@ -202,6 +205,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/PurasugiCursive.ufo` | **필기체 글리프 원본** |
 | `font/cursive_glyphs.py` | 필기체 임시 글리프 (높이 구역, ℓ·j·e 고리) |
 | `font/bangul_glyphs.py` | 방울 임시 글리프 (둥글린 자음, 손으로 쓴 풀어쓰기 모음) |
+| `font/spacing.py` | 글자 사이 간격과 커닝 계산 (방울에서 사용) |
 | `font/build.py` | 폰트와 OpenType 규칙(GSUB) 생성 |
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |

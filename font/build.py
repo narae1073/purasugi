@@ -23,6 +23,7 @@ from types import ModuleType
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTCollection
 import ufoLib2
@@ -35,6 +36,7 @@ import hand_glyphs
 import script_glyphs
 import cursive_glyphs
 import bangul_glyphs
+import spacing
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -209,6 +211,30 @@ def build_features(glyph_names):
     return "\n".join(fea)
 
 
+def build_kerning(font, G):
+    """커닝(GPOS kern). 직접 친 소문자(.lk)는 소문자와 같은 묶음이다."""
+    def cls(g): return f"[{lc(g[0])} {lk(g[0])}]" if not g[1] else f"[{uc(g[0])}]"
+    rules = [f"  pos {cls(l)} {cls(r)} {v};" for (l, r), v in sorted(G.kerning().items())]
+    # 빌려온 라틴·문장부호와는 부딪히지 않게만 한다 (ㅡ의 갈고리와 느낌표 등)
+    gs, own = font.getGlyphSet(), [(j, u) for j, _ in J.BASE for u in (False, True)]
+    shape = {n: spacing.profile(gs[n].draw) for n in [*(uc(j) if u else lc(j) for j, u in own), *map(uni, BORROWED)]
+             if (b := BoundsPen(gs), gs[n].draw(b), b.bounds)[2]}
+    side = {n: (font["hmtx"][n][1], font["hmtx"][n][0] - font["hmtx"][n][1] - shape[n][1]) for n in shape}
+    for g in own:
+        name = uc(g[0]) if g[1] else lc(g[0])
+        for other in map(uni, BORROWED):
+            if other not in shape:
+                continue
+            for l, r, pair in ((name, other, f"{cls(g)} [{other}]"), (other, name, f"[{other}] {cls(g)}")):
+                v = round(spacing.clearance(shape[l], shape[r]) - side[l][1] - side[r][0])
+                if v >= spacing.MIN_KERN:
+                    rules.append(f"  pos {pair} {v};")
+    fea = ("languagesystem DFLT dflt;\nlanguagesystem hang dflt;\nlanguagesystem latn dflt;\n"
+           "feature kern {\n" + "\n".join(rules) + "\n} kern;")
+    addOpenTypeFeaturesFromString(font, fea, tables=["GPOS"])
+    print(f"커닝 {len(rules)}쌍")
+
+
 def build(style: Style, gsub=None):
     """gsub: 다른 스타일에서 이미 컴파일한 GSUB. 글리프 순서가 같으므로 그대로 재사용 (빌드 시간 절반)."""
     G = style.placeholder
@@ -245,6 +271,8 @@ def build(style: Style, gsub=None):
         font["GSUB"] = copy.deepcopy(gsub)
     else:
         addOpenTypeFeaturesFromString(font, build_features(order))
+    if hasattr(G, "kerning"):
+        build_kerning(font, G)
     style.out.parent.mkdir(exist_ok=True)
     # 설치된 폰트는 이 파일을 가리키는 링크다. 실행 중인 앱들은 폰트 파일을 메모리에 매핑해 두므로
     # 제자리에서 덮어쓰면 그 앱들이 바뀐 파일을 읽다가 죽는다(실제로 fcitx5가 죽었음).
