@@ -1,18 +1,18 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="hj_n.uc" format="2">
-  <advance width="665"/>
+  <advance width="696"/>
   <outline>
     <contour>
-      <point x="70.0" y="700.0" type="line"/>
-      <point x="70.0" y="0.0" type="line"/>
-      <point x="150.0" y="0.0" type="line"/>
-      <point x="150.0" y="700.0" type="line"/>
+      <point x="73.0" y="733.0" type="line"/>
+      <point x="73.0" y="0.0" type="line"/>
+      <point x="161.0" y="0.0" type="line"/>
+      <point x="161.0" y="733.0" type="line"/>
     </contour>
     <contour>
-      <point x="70.0" y="0.0" type="line"/>
-      <point x="595.0" y="0.0" type="line"/>
-      <point x="595.0" y="80.0" type="line"/>
-      <point x="70.0" y="80.0" type="line"/>
+      <point x="73.0" y="0.0" type="line"/>
+      <point x="622.75" y="0.0" type="line"/>
+      <point x="622.75" y="88.0" type="line"/>
+      <point x="73.0" y="88.0" type="line"/>
     </contour>
   </outline>
 </glyph>

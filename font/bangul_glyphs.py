@@ -20,8 +20,8 @@
   ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
                아치가 솟아 오른쪽을 돌고, 왼쪽 아래로 내려와 정확히 수평인 가로선과 2처럼 만난다
 
-크기는 같이 들어 있는 라틴 글자(Noto Sans CJK)에 맞춘다: 소문자 x, 대문자 H, 어센더 l, 디센더 p의 높이. 굵기는 라틴(92)보다
-조금 가는 88 (곧은 획이 많아 같은 굵기면 더 짙어 보인다). 코드의 치수는 소문자 높이가 500(UNIT)일 때의 값이고 s를 곱해 키운다.
+높이와 굵기는 고딕과 같고, 어센더와 디센더는 같이 들어 있는 라틴 글자(Noto Sans CJK)의 l과 p에 맞춘다.
+코드의 치수는 소문자 높이가 500(UNIT)일 때의 값이고 s를 곱해 키운다.
 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
 import math
@@ -34,13 +34,11 @@ from fontTools.pens.qu2cuPen import Qu2CuPen
 import jamo as J
 import placeholder_glyphs as SANS
 import spacing
+from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 
-UPPER_H, LOWER_H = 733, 543           # 라틴 H, x의 높이
-STROKE = 88
 UNIT = 500                            # 아래 도형 치수의 기준이 되는 소문자 높이
 ASCENDER = 796                        # 소문자 기둥 꼭대기 (라틴 l)
 DESCENDER = 229                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이 (라틴 p)
-TAIL_TOP = {True: 930, False: ASCENDER}   # ㆁ 꼬리 끝 (줄 높이 950 안)
 SIDEBEARING = {True: 84, False: 71}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
 NUDGE = {("ㅔ", False): (-22, 0),     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
          ("ㅡ", True): (0, 31)}
@@ -269,12 +267,7 @@ def _outline(jamo, upper, pen):
     elif jamo in ROUNDED and not (upper and jamo in SQUARE_CAPS):
         path = _consonant(jamo, upper)
     else:
-        # ㅍ ㅎ ㅇ과 직각 대문자는 고딕을 방울의 크기와 굵기로 그린다. ㆁ은 ㅇ에 꼬리를 세운다
-        SANS.draw("ㅇ" if jamo == "ㆁ" else jamo, upper, pen, (UPPER_H, LOWER_H), STROKE)
-        if jamo == "ㆁ":
-            H = UPPER_H if upper else LOWER_H
-            x = SANS.SIDEBEARING[upper] + H / 2
-            _Line(x, H - STROKE / 2).to(x, TAIL_TOP[upper]).outline(STROKE).draw(pen)
+        SANS.draw(jamo, upper, pen)              # ㅍ ㅎ ㅇ ㆁ과 직각 대문자는 고딕 그대로
         return
     path.draw(Qu2CuPen(pen, max_err=1.0, all_cubic=True))
 

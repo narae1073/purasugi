@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="hj_eu" format="2">
-  <advance width="560"/>
+  <advance width="609"/>
   <unicode hex="3161"/>
   <outline>
     <contour>
-      <point x="55.0" y="210.0" type="line"/>
-      <point x="505.0" y="210.0" type="line"/>
-      <point x="505.0" y="290.0" type="line"/>
-      <point x="55.0" y="290.0" type="line"/>
+      <point x="60.0" y="227.5" type="line"/>
+      <point x="548.7" y="227.5" type="line"/>
+      <point x="548.7" y="315.5" type="line"/>
+      <point x="60.0" y="315.5" type="line"/>
     </contour>
   </outline>
 </glyph>

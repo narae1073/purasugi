@@ -1,31 +1,31 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="hj_ch" format="2">
-  <advance width="535"/>
+  <advance width="582"/>
   <unicode hex="314A"/>
   <outline>
     <contour>
-      <point x="227.5" y="500.0" type="line"/>
-      <point x="227.5" y="336.0" type="line"/>
-      <point x="307.5" y="336.0" type="line"/>
-      <point x="307.5" y="500.0" type="line"/>
+      <point x="246.77499999999998" y="543.0" type="line"/>
+      <point x="246.77499999999998" y="364.0" type="line"/>
+      <point x="334.775" y="364.0" type="line"/>
+      <point x="334.775" y="543.0" type="line"/>
     </contour>
     <contour>
-      <point x="55.0" y="336.0" type="line"/>
-      <point x="480.0" y="336.0" type="line"/>
-      <point x="480.0" y="416.0" type="line"/>
-      <point x="55.0" y="416.0" type="line"/>
+      <point x="60.0" y="364.0" type="line"/>
+      <point x="521.55" y="364.0" type="line"/>
+      <point x="521.55" y="452.0" type="line"/>
+      <point x="60.0" y="452.0" type="line"/>
     </contour>
     <contour>
-      <point x="231.91557474179072" y="394.26878975309853" type="line"/>
-      <point x="59.41557474179072" y="58.26878975309852" type="line"/>
-      <point x="130.58442525820928" y="21.731210246901483" type="line"/>
-      <point x="303.0844252582093" y="357.73121024690147" type="line"/>
+      <point x="251.62776346292026" y="428.08715687970624" type="line"/>
+      <point x="64.85276346292027" y="64.08715687970623" type="line"/>
+      <point x="143.14723653707972" y="23.91284312029377" type="line"/>
+      <point x="329.9222365370797" y="387.91284312029376" type="line"/>
     </contour>
     <contour>
-      <point x="231.91557474179072" y="357.73121024690147" type="line"/>
-      <point x="404.4155747417907" y="21.731210246901483" type="line"/>
-      <point x="475.5844252582093" y="58.26878975309852" type="line"/>
-      <point x="303.0844252582093" y="394.26878975309853" type="line"/>
+      <point x="251.62776346292026" y="387.91284312029376" type="line"/>
+      <point x="438.4027634629203" y="23.91284312029377" type="line"/>
+      <point x="516.6972365370798" y="64.08715687970623" type="line"/>
+      <point x="329.9222365370797" y="428.08715687970624" type="line"/>
     </contour>
   </outline>
 </glyph>

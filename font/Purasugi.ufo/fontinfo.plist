@@ -5,7 +5,7 @@
     <key>ascender</key>
     <integer>950</integer>
     <key>capHeight</key>
-    <integer>700</integer>
+    <integer>733</integer>
     <key>descender</key>
     <integer>-250</integer>
     <key>familyName</key>
@@ -16,25 +16,25 @@
         <key>name</key>
         <string>소문자 높이</string>
         <key>y</key>
-        <integer>500</integer>
+        <integer>543</integer>
       </dict>
       <dict>
         <key>name</key>
         <string>대문자 높이</string>
         <key>y</key>
-        <integer>700</integer>
+        <integer>733</integer>
       </dict>
       <dict>
         <key>name</key>
         <string>소문자 중간</string>
         <key>y</key>
-        <real>250.0</real>
+        <real>271.5</real>
       </dict>
       <dict>
         <key>name</key>
         <string>대문자 중간</string>
         <key>y</key>
-        <real>350.0</real>
+        <real>366.5</real>
       </dict>
     </array>
     <key>styleName</key>
@@ -42,6 +42,6 @@
     <key>unitsPerEm</key>
     <integer>1000</integer>
     <key>xHeight</key>
-    <integer>500</integer>
+    <integer>543</integer>
   </dict>
 </plist>

@@ -1,19 +1,19 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="hj_o" format="2">
-  <advance width="560"/>
+  <advance width="609"/>
   <unicode hex="3157"/>
   <outline>
     <contour>
-      <point x="55.0" y="0.0" type="line"/>
-      <point x="505.0" y="0.0" type="line"/>
-      <point x="505.0" y="80.0" type="line"/>
-      <point x="55.0" y="80.0" type="line"/>
+      <point x="60.0" y="0.0" type="line"/>
+      <point x="548.7" y="0.0" type="line"/>
+      <point x="548.7" y="88.0" type="line"/>
+      <point x="60.0" y="88.0" type="line"/>
     </contour>
     <contour>
-      <point x="320.0" y="0.0" type="line"/>
-      <point x="320.0" y="311.0" type="line"/>
-      <point x="240.0" y="311.0" type="line"/>
-      <point x="240.0" y="0.0" type="line"/>
+      <point x="348.35" y="0.0" type="line"/>
+      <point x="348.35" y="338.25" type="line"/>
+      <point x="260.35" y="338.25" type="line"/>
+      <point x="260.35" y="0.0" type="line"/>
     </contour>
   </outline>
 </glyph>

@@ -18,7 +18,7 @@ SHAPES = {
     "ㅂ": (0.75, [(L, 0, 0, 0, 1), (L, 1, 0, 1, 1), (L, 0, .5, 1, .5), (L, 0, 0, 1, 0)]),
     "ㅅ": (0.85, [(L, .5, 1, 0, 0), (L, .5, 1, 1, 0)]),
     "ㅇ": (1.0, [(O, .5, .5, .5)]),
-    "ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, 1.595)]),   # ㅇ + 위로 솟은 꼬리 (끝 높이 750)
+    "ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, 1.556)]),   # ㅇ + 위로 솟은 꼬리 (끝 높이 796, 라틴 l과 같음)
     "ㅈ": (0.85, [(L, 0, 1, 1, 1), (L, .5, 1, 0, 0), (L, .5, 1, 1, 0)]),
     "ㅊ": (0.85, [(L, .5, 1, .5, .8), (L, 0, .8, 1, .8), (L, .5, .8, 0, 0), (L, .5, .8, 1, 0)]),
     "ㅋ": (0.75, [(L, 0, 1, 1, 1), (L, 1, 1, 1, 0), (L, 0, .5, 1, .5)]),
@@ -36,12 +36,14 @@ SHAPES = {
     "ㅔ": (0.6, [(L, 0, .5, .55, .5), (L, .55, 0, .55, 1), (L, 1, 0, 1, 1)]),
 }
 
-# 대문자 ㆁ의 꼬리는 대문자 높이 위로 200만 솟는다 (끝 높이 900. 줄 높이 950 안)
-UPPER_SHAPES = {"ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, 1.323)])}
+# 대문자 ㆁ의 꼬리는 대문자 높이 위로 200쯤만 솟는다 (끝 높이 930. 줄 높이 950 안)
+UPPER_SHAPES = {"ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, 1.305)])}
 
-UPPER_H, LOWER_H = 700, 500
-STROKE = 80
-SIDEBEARING = {True: 70, False: 55}  # upper, lower
+# 같이 들어 있는 라틴 글자(Noto Sans CJK)에 맞춘 크기: 대문자 = H, 소문자 = x의 높이. 굵기는 라틴(92)보다 조금 가늘게
+# (곧은 획이 많아 같은 굵기면 더 짙어 보인다)
+UPPER_H, LOWER_H = 733, 543
+STROKE = 88
+SIDEBEARING = {True: 73, False: 60}  # upper, lower
 
 
 def _ccw(pts):
@@ -91,11 +93,11 @@ def _ellipse(pen, cx, cy, rx, ry, clockwise=False):
     pen.closePath()
 
 
-def draw(jamo: str, upper: bool, pen, heights=(UPPER_H, LOWER_H), stroke=STROKE) -> int:
-    """pen에 자모를 그리고 advance width를 돌려준다. heights = (대문자 높이, 소문자 높이)"""
+def draw(jamo: str, upper: bool, pen) -> int:
+    """pen에 자모를 그리고 advance width를 돌려준다."""
     wf, strokes = (upper and UPPER_SHAPES.get(jamo)) or SHAPES[jamo]
-    H = heights[0] if upper else heights[1]
-    sw, sb = stroke, SIDEBEARING[upper]
+    H = UPPER_H if upper else LOWER_H
+    sw, sb = STROKE, SIDEBEARING[upper]
     W = max(wf * H, sw)
 
     def X(u): return sb + sw / 2 + u * (W - sw)

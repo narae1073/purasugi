@@ -15,8 +15,8 @@ import pathops
 
 from placeholder_glyphs import UPPER_H, LOWER_H
 
-PEN = {True: 74, False: 66}          # 기본 펜 굵기 (대문자, 소문자)
-SIDEBEARING = {True: 60, False: 48}
+PEN = {True: 77, False: 72}          # 기본 펜 굵기 (대문자, 소문자)
+SIDEBEARING = {True: 63, False: 52}
 SLANT = math.tan(math.radians(9))     # 오른쪽 기울기
 WOBBLE = 0.018                        # 점 흔들림 (단위 상자 비율)
 BOW = 0.025                           # 직선이 휘는 정도

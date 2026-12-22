@@ -19,8 +19,8 @@ from placeholder_glyphs import UPPER_H, LOWER_H
 
 PEN = HG.PEN
 SLANT = HG.SLANT
-JOIN_Y = 42                  # 이어지는 높이 (font 단위, 대·소문자 공통)
-LEAD = 70                    # 글자 몸통 앞뒤로 이음 획이 차지하는 폭
+JOIN_Y = 46                  # 이어지는 높이 (font 단위, 대·소문자 공통)
+LEAD = 76                    # 글자 몸통 앞뒤로 이음 획이 차지하는 폭
 JOIN_W = 0.5                 # 이음 획 굵기 (펜 굵기 대비)
 
 
@@ -75,6 +75,18 @@ def draw(jamo: str, upper: bool, pen) -> int:
     return connect_and_draw(centerlines, entry_i, exit_i, adv, base, SLANT, pen)
 
 
+def _simplify(path):
+    """skia는 아주 급하게 휜 조각에서 드물게 실패한다. 그때는 좌표를 0.1 단위로 반올림해 다시 한다"""
+    try:
+        return pathops.simplify(path, clockwise=False)
+    except pathops.PathOpsError:
+        rounded = pathops.Path()
+        pen = rounded.getPen()
+        for op, pts in path.segments:
+            getattr(pen, op)(*[(round(x, 1), round(y, 1)) for x, y in pts])
+        return pathops.simplify(rounded, clockwise=False)
+
+
 def connect_and_draw(centerlines, entry_i, exit_i, adv, base, slant, pen, join_y=JOIN_Y, join_width=None,
                      body_width=None, piecewise=False):
     """획 중심선들에 들어오는/나가는 이음 획을 붙이고, 기울여서, 펜 윤곽으로 그린다 (흘림체 공용)"""
@@ -97,6 +109,6 @@ def connect_and_draw(centerlines, entry_i, exit_i, adv, base, slant, pen, join_y
         for d in draws:
             piece = pathops.Path()
             d(piece.getPen())
-            path = pathops.op(path, pathops.simplify(piece, clockwise=False), pathops.PathOp.UNION, clockwise=False)
+            path = pathops.op(path, _simplify(piece), pathops.PathOp.UNION, clockwise=False)
     path.draw(pen)
     return adv
