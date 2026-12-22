@@ -20,7 +20,9 @@
   ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
                아치가 솟아 오른쪽을 돌고, 왼쪽 아래로 내려와 정확히 수평인 가로선과 2처럼 만난다
 
-굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
+크기는 같이 들어 있는 라틴 글자(Noto Sans CJK)에 맞춘다: 소문자 x, 대문자 H, 어센더 l, 디센더 p의 높이. 굵기는 라틴(92)보다
+조금 가는 88 (곧은 획이 많아 같은 굵기면 더 짙어 보인다). 코드의 치수는 소문자 높이가 500(UNIT)일 때의 값이고 s를 곱해 키운다.
+중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
 import math
 from functools import lru_cache
@@ -32,14 +34,17 @@ from fontTools.pens.qu2cuPen import Qu2CuPen
 import jamo as J
 import placeholder_glyphs as SANS
 import spacing
-from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 
-SIDEBEARING = {True: 80, False: 65}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
-NUDGE = {("ㅔ", False): (-20, 0),     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
-         ("ㅡ", True): (0, 30)}
-PAIR_NUDGE = {("ㄴ", "ㄱ"): -90, ("ㄴ", "ㅋ"): -70}   # 이 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다
-ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans 라틴 l 796, 몸통 543 비율에 맞춤)
-DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
+UPPER_H, LOWER_H = 733, 543           # 라틴 H, x의 높이
+STROKE = 88
+UNIT = 500                            # 아래 도형 치수의 기준이 되는 소문자 높이
+ASCENDER = 796                        # 소문자 기둥 꼭대기 (라틴 l)
+DESCENDER = 229                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이 (라틴 p)
+TAIL_TOP = {True: 930, False: ASCENDER}   # ㆁ 꼬리 끝 (줄 높이 950 안)
+SIDEBEARING = {True: 84, False: 71}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
+NUDGE = {("ㅔ", False): (-22, 0),     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
+         ("ㅡ", True): (0, 31)}
+PAIR_NUDGE = {("ㄴ", "ㄱ"): -98, ("ㄴ", "ㅋ"): -76}   # 이 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
 ROUNDED = set("ㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌ")
 SQUARE_CAPS = set("ㄱㄴㄷㄹㅁㅂㅋㅌ")         # 대문자는 직각 (고딕 대문자 그대로)
@@ -118,7 +123,7 @@ def _consonant(j, upper):
     """둥글린 자음의 윤곽."""
     sw, h = STROKE, STROKE / 2
     H = UPPER_H if upper else LOWER_H
-    s = H / LOWER_H
+    s = H / UNIT
     top, mid = H - h, H / 2                           # 위 가로획, 가운데 가로획의 중심선
     w = 0.75 * H - sw                                 # 고딕과 같은 폭 (세로획 중심선 사이)
     # 모서리 반지름. 완전한 반원(ㄷ 210, ㄹ 105, ㅂ 147)의 80%쯤이라 가운데에 곧은 부분이 남는다
@@ -181,7 +186,7 @@ def _vowel(j, upper):
     """모음 하나의 윤곽."""
     sw, h = STROKE, STROKE / 2
     H = UPPER_H if upper else LOWER_H
-    s = H / LOWER_H                                   # 소문자 기준 치수를 대문자로 키우는 비율
+    s = H / UNIT                                      # 도형 치수를 실제 크기로 키우는 비율
     top = H if upper else ASCENDER                    # ㅏㅡ 기둥 꼭대기
     low = 0 if upper else -DESCENDER                  # ㅓㅔ 기둥 바닥 (대문자는 기준선)
 
@@ -201,7 +206,7 @@ def _vowel(j, upper):
     if j == "ㅡ":
         if upper:                                     # 대문자는 직각 (키릴 Г). 오른쪽이 트여 있어 ㄱ보다 좁게
             return _union([_Line(0, 0).to(0, H), _Line(-h, H - h).to(260 * s, H - h)], sw)
-        r, y = 105, top - h
+        r, y = 105 * s, top - h
         return _union([_Line(r + 90 * s, y - 75 * s).curve((r + 75 * s, y - 20 * s), (r + 45 * s, y), (r, y))
                        .curve((r * .4, y), (0, y - r * .4), (0, y - r)).to(0, 0)], sw)
     if j == "ㅗ":
@@ -264,7 +269,12 @@ def _outline(jamo, upper, pen):
     elif jamo in ROUNDED and not (upper and jamo in SQUARE_CAPS):
         path = _consonant(jamo, upper)
     else:
-        SANS.draw(jamo, upper, pen)              # ㅍ ㅎ ㅇ ㆁ과 직각 대문자는 고딕 그대로
+        # ㅍ ㅎ ㅇ과 직각 대문자는 고딕을 방울의 크기와 굵기로 그린다. ㆁ은 ㅇ에 꼬리를 세운다
+        SANS.draw("ㅇ" if jamo == "ㆁ" else jamo, upper, pen, (UPPER_H, LOWER_H), STROKE)
+        if jamo == "ㆁ":
+            H = UPPER_H if upper else LOWER_H
+            x = SANS.SIDEBEARING[upper] + H / 2
+            _Line(x, H - STROKE / 2).to(x, TAIL_TOP[upper]).outline(STROKE).draw(pen)
         return
     path.draw(Qu2CuPen(pen, max_err=1.0, all_cubic=True))
 

@@ -11,12 +11,12 @@ from fontTools.misc.bezierTools import cubicPointAtT
 from fontTools.pens.basePen import BasePen
 
 STEP = 10            # 높이를 재는 간격
-DEPTH = 80           # 트인 곳은 가장 튀어나온 점에서 이만큼까지만 빈 면적으로 친다
+DEPTH = 87           # 트인 곳은 가장 튀어나온 점에서 이만큼까지만 빈 면적으로 친다
 OUTER = 0.35         # 몸통 밖(어센더·디센더) 빈틈의 비중
-SLACK = 60           # 몸통 밖으로 뻗은 부분은 옆 글자 몸통 위로 이만큼 더 들어가도 된다
-CLEAR = 72           # 두 윤곽은 어느 방향으로든 이보다 가까워지지 않는다
-OVERLAP = 64         # 몸통끼리는 가장 튀어나온 점 사이도 이만큼은 떨어진다
-OVERHANG = 15        # 몸통 밖으로 뻗은 부분(ㅡ의 갈고리)이 옆 글자 몸통 위를 덮는 한도
+SLACK = 65           # 몸통 밖으로 뻗은 부분은 옆 글자 몸통 위로 이만큼 더 들어가도 된다
+CLEAR = 78           # 두 윤곽은 어느 방향으로든 이보다 가까워지지 않는다
+OVERLAP = 70         # 몸통끼리는 가장 튀어나온 점 사이도 이만큼은 떨어진다
+OVERHANG = 16        # 몸통 밖으로 뻗은 부분(ㅡ의 갈고리)이 옆 글자 몸통 위를 덮는 한도
 MIN_KERN = 6         # 이보다 작은 커닝은 버린다
 
 

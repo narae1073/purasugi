@@ -91,11 +91,11 @@ def _ellipse(pen, cx, cy, rx, ry, clockwise=False):
     pen.closePath()
 
 
-def draw(jamo: str, upper: bool, pen) -> int:
-    """pen에 자모를 그리고 advance width를 돌려준다."""
+def draw(jamo: str, upper: bool, pen, heights=(UPPER_H, LOWER_H), stroke=STROKE) -> int:
+    """pen에 자모를 그리고 advance width를 돌려준다. heights = (대문자 높이, 소문자 높이)"""
     wf, strokes = (upper and UPPER_SHAPES.get(jamo)) or SHAPES[jamo]
-    H = UPPER_H if upper else LOWER_H
-    sw, sb = STROKE, SIDEBEARING[upper]
+    H = heights[0] if upper else heights[1]
+    sw, sb = stroke, SIDEBEARING[upper]
     W = max(wf * H, sw)
 
     def X(u): return sb + sw / 2 + u * (W - sw)
