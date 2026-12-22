@@ -1,31 +1,20 @@
-"""해례 임시 글리프: 훈민정음 해례 제자해의 중성(모음) 설명을 모양의 규칙으로 옮긴 실험.
+"""해례 임시 글리프: 자음은 고딕 그대로, 모음은 손으로 쓴 풀어쓰기 모양.
 
-자음은 고딕 그대로다. 해례가 자음을 "땅의 일(地之功)"로, 모음을 "하늘의 쓰임(天之用)"으로 나누므로
-자음은 곧고 각진 채 두고, 모음만 휘어 흐르게 한다.
+모음 여덟 자는 종이에 펜으로 쓴 원안(2026-12)을 고딕 굵기로 옮긴 것이다. 원안의 높이는 같이 쓴 ㄱ을 자로 삼아 쟀고,
+손글씨의 기울기는 곧은 고딕 자음에 맞춰 세웠다(ㅐ만 원안처럼 기운 채 둔다).
 
-모음은 세 바탕으로 짓는다.
-  하늘(ㆍ) = 둥근 호     "形之圓 象乎天"
-  땅(ㅡ)   = 평평한 획   "形之平 象乎地"
-  사람(ㅣ) = 선 기둥     "形之立 象乎人"
+  ㅏ  어센더까지 솟은 기둥. 바닥에서 꺾어 올라가 낮은 언덕을 넘어 내려온다
+  ㅓ  ㅏ를 180° 돌린 모양. 그릇을 지나 꼭대기에서 꺾어 디센더까지 내려간다
+  ㅡ  꼭대기가 오른쪽으로 휜 기둥 (어센더까지)
+  ㅗ  x높이로 줄인 ㅡ를 땅(가로획) 위에 세운 모양
+  ㅜ  가로획 끝에서 꺾어 허리가 들어갔다가 왼쪽으로 말리는 모양
+  ㅣ  x높이의 짧은 기둥
+  ㅐ  꺾은선 세 개 (И)
+  ㅔ  둥근 지붕에 기둥이 매달려 디센더까지 내려간다. 지붕 오른쪽 끝은 중간에서 멈춰 안으로 살짝 말린다
+대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다.
 
-  ㅗ ㅜ  闔(닫힘). 하늘 호가 두 끝을 땅에 대고 닫힌다 — "天地初交", "象取天圓合地平", "洪…尙爲闔"
-         ㅗ 둥근 지붕이 땅 위에 얹히고, ㅜ 그릇이 땅에 매달려 디센더까지 내려간다
-  ㅏ ㅓ  闢(열림). 닫혀 있던 하늘 호가 사람 허리에서 풀려 끝이 열린다 — "覃…已闢", "發於事物 就人成"
-         ㅏ 둥글게 휘었다가 위에서 펴진다 (ㅏ는 木, "木曰曲直")
-         ㅓ 납작한 아치로 안쪽(왼쪽) 아래 땅으로 떨어진다
-  陽(ㅗ ㅏ, "出天爲陽在上外") = 위로 솟는다.  ㅏ 기둥은 어센더까지, 호는 올라가며 끝난다
-  陰(ㅜ ㅓ, "出於地", 下·內) = 아래로 내려간다.  ㅓ 기둥은 디센더까지, 호는 떨어지며 끝난다
-  ㅡ  땅이 열려(地闢) 하늘을 받는 얕은 접시. 기준선에 놓인다
-  ㅣ  사람. 땅을 딛고 하늘로 선다 (어센더까지)
-  ㅐ ㅔ  ㅣ는 어느 모음이든 따라붙는다(並能相隨). 따라붙는 ㅣ는 짝의 방향을 따른다:
-         ㅐ의 둘째 기둥은 ㅏ처럼 솟고 ㅏ의 호가 그 기둥까지 이어진다. ㅔ의 둘째 기둥은 ㅓ처럼 내려간다
-         (그래서 ㅔ는 ㅓ 다음에 ㅣ를 쓴 ㅓㅣ와 모양부터 다르다)
-대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 규칙으로 그린다.
-
-굵기는 고딕과 같은 80. 중심선(직선·원호·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
+굵기는 고딕과 같은 80. 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
-import math
-
 import pathops
 from fontTools.pens.qu2cuPen import Qu2CuPen
 
@@ -34,7 +23,7 @@ from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
 
 SIDEBEARING = {True: 70, False: 55}   # 고딕과 같게
 ASCENDER = 750                        # 소문자 기둥 꼭대기 (Noto Sans 라틴 l 796, 몸통 543 비율에 맞춤)
-DESCENDER = 220                       # 소문자 음모음이 내려가는 깊이
+DESCENDER = 220                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
 
 
@@ -57,24 +46,10 @@ class _Line:
         self.cur = end
         return self
 
-    def arc(self, cx, cy, rx, ry, a0, a1):
-        """타원 호. 각도 a0 → a1 (도, 반시계가 +). 호 시작점은 현재 점과 같아야 한다."""
-        n = max(1, math.ceil(abs(a1 - a0) / 90))
-        for i in range(n):
-            t0 = math.radians(a0 + (a1 - a0) * i / n)
-            t1 = math.radians(a0 + (a1 - a0) * (i + 1) / n)
-            k = 4 / 3 * math.tan((t1 - t0) / 4)
-            p0 = (cx + rx * math.cos(t0), cy + ry * math.sin(t0))
-            p3 = (cx + rx * math.cos(t1), cy + ry * math.sin(t1))
-            self.p.cubicTo(p0[0] - k * rx * math.sin(t0), p0[1] + k * ry * math.cos(t0),
-                           p3[0] + k * rx * math.sin(t1), p3[1] - k * ry * math.cos(t1), *p3)
-            self.cur = p3
-        return self
-
-    def outline(self, sw):
+    def outline(self, sw, join=pathops.LineJoin.ROUND_JOIN):
         q = pathops.Path()
         q.addPath(self.p)
-        q.stroke(sw, pathops.LineCap.BUTT_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+        q.stroke(sw, pathops.LineCap.BUTT_CAP, join, 10)
         q.convertConicsToQuads()
         return q
 
@@ -86,66 +61,76 @@ def _union(lines, sw):
     return path
 
 
+def _clip(path, y0, y1):
+    """꺾은선의 뾰족한 끝을 y0..y1에서 평평하게 자른다."""
+    x0, _, x1, _ = path.bounds
+    box = pathops.Path()
+    box.moveTo(x0 - 10, y0)
+    box.lineTo(x1 + 10, y0)
+    box.lineTo(x1 + 10, y1)
+    box.lineTo(x0 - 10, y1)
+    box.close()
+    return pathops.op(path, box, pathops.PathOp.INTERSECTION, clockwise=False)
+
+
 # ---------- 모음 ----------
 def _vowel(j, upper):
     """모음 하나의 윤곽."""
     sw, h = STROKE, STROKE / 2
     H = UPPER_H if upper else LOWER_H
     s = H / LOWER_H                                   # 소문자 기준 치수를 대문자로 키우는 비율
-    top = H if upper else ASCENDER                    # 양: 솟는 기둥 꼭대기
-    low = 0 if upper else -DESCENDER                  # 음: 내려가는 기둥 바닥 (대문자는 기준선)
-    W = 440 * s                                       # 땅(ㅡ)의 폭
-    L = []
+    top = H if upper else ASCENDER                    # ㅏㅡ 기둥 꼭대기
+    low = 0 if upper else -DESCENDER                  # ㅓㅔ 기둥 바닥 (대문자는 기준선)
 
-    def stem(x, y0, y1):
-        L.append(_Line(x, y0).to(x, y1))
-
-    def wood(x0, x1):
-        """ㅏ의 하늘: 사람 허리에서 나와 둥글게 휘었다가 위에서 펴진다 (木曰曲直)"""
-        y0, y1, m = 210 * s, 400 * s, (x0 + x1) / 2
-        L.append(_Line(x0, y0).curve((m, y0), (m, y1), (x1, y1)))
-
-    def metal(x0):
-        """ㅓ의 하늘: 사람 허리에서 안쪽(왼쪽)으로 납작한 아치를 그리며 땅으로 떨어진다"""
-        y0 = 230 * s
-        L.append(_Line(x0, y0).curve((x0 - 100 * s, y0 + 150 * s), (x0 - 260 * s, y0 + 150 * s),
-                                     (x0 - 330 * s, 60 * s)))
-
+    if j in "ㅏㅓ":
+        # ㅏ를 그리고, ㅓ는 180° 돌린다. ㅓ의 기둥 길이는 디센더에 맞춘다
+        length = top if j == "ㅏ" else H - low
+        w, peak, m = 320 * s, 300 * s, 1.28           # 언덕의 폭, 높이(중심선), 오르막 기울기
+        y0 = h * ((1 + m * m) ** .5 - m)              # 오르막 아랫변이 기둥의 바닥 모서리에서 시작하는 높이
+        path = _clip(_union([
+            _Line(0, 0).to(0, length),
+            _Line(-20, y0 - 20 * m).to(w * .5, y0 + m * w * .5)
+            .curve((w * .68, y0 + m * w * .68), (w, peak * 1.12), (w, peak * .52)).to(w, 0),
+        ], sw), 0, length)
+        return path if j == "ㅏ" else path.transform(-1, 0, 0, -1, 0, H)
     if j == "ㅣ":
-        stem(0, 0, top)
-    elif j == "ㅡ":                                    # 땅이 열려 하늘을 받는 얕은 접시 (地闢)
-        d, W = 110 * s, W - 40 * s                    # 접시 끝이 올라가며 바깥으로 퍼지므로 조금 좁게
-        L.append(_Line(0, h + d).curve((10 * s, h + d * 0.3), (60 * s, h), (150 * s, h))
-                 .to(W - 150 * s, h).curve((W - 60 * s, h), (W - 10 * s, h + d * 0.3), (W, h + d)))
-    elif j == "ㅗ":                                    # 둥근 지붕이 땅 위에 두 끝을 대고 닫힘 (天地初交)
-        L.append(_Line(0, h).to(W, h))
-        rx, ry = 190 * s, 300 * s
-        L.append(_Line(W / 2 - rx, h).arc(W / 2, h, rx, ry, 180, 0))
-    elif j == "ㅜ":                                    # 그릇이 땅에 매달려 닫힘. 소문자는 디센더까지
+        return _union([_Line(0, 0).to(0, H)], sw)
+    if j == "ㅡ":
+        r, y = (150 if upper else 105), top - h
+        return _union([_Line(r + 90 * s, y - 75 * s).curve((r + 75 * s, y - 20 * s), (r + 45 * s, y), (r, y))
+                       .curve((r * .4, y), (0, y - r * .4), (0, y - r)).to(0, 0)], sw)
+    if j == "ㅗ":
+        W, y, c = 440 * s, H - h, 215 * s             # c = 기둥이 땅에 닿는 자리
+        return _union([
+            _Line(0, h).to(W, h),
+            _Line(c + 115 * s, y - 100 * s).curve((c + 90 * s, y - 30 * s), (c + 45 * s, y), (c - 5 * s, y))
+            .curve((c - 75 * s, y), (c - 115 * s, y - 50 * s), (c - 95 * s, y - 125 * s))
+            .curve((c - 70 * s, y - 215 * s), (c + 10 * s, y - 240 * s), (c + 10 * s, h)),
+        ], sw)
+    if j == "ㅜ":
         y = H - h
-        L.append(_Line(0, y).to(W, y))
-        rx = 190 * s
-        ry = y - (60 * s + h) if upper else y + 100
-        L.append(_Line(W / 2 - rx, y).arc(W / 2, y, rx, ry, 180, 360))
-    elif j == "ㅏ":
-        stem(0, 0, top)
-        wood(0, 340 * s)
-    elif j == "ㅐ":                                    # ㅏ의 호가 따라붙은 ㅣ까지 이어진다
-        g = 400 * s
-        stem(0, 0, top)
-        stem(g, 0, top)
-        wood(0, g)
-    elif j == "ㅓ":
-        stem(0, low, H)
-        metal(0)
-    elif j == "ㅔ":                                    # 따라붙은 ㅣ도 ㅓ처럼 내려간다
-        g = 150 * s
-        stem(0, low, H)
-        stem(g, low, H)
-        metal(0)
-    else:
-        raise KeyError(j)
-    return _union(L, sw)
+        corner, waist = (330 * s, y), (185 * s, 270 * s)
+        dx, dy = corner[0] - waist[0], corner[1] - waist[1]
+        return _clip(_union([
+            _Line(0, y).to(corner[0], y),
+            _Line(corner[0] + dx * .5, corner[1] + dy * .5).to(waist[0] + dx * .35, waist[1] + dy * .35)
+            .curve((waist[0] + dx * .08, waist[1] + dy * .08), (waist[0] - 5 * s, 235 * s), (235 * s, 215 * s))
+            .curve((330 * s, 180 * s), (325 * s, h), (165 * s, h))
+            .curve((105 * s, h), (55 * s, h + 12 * s), (10 * s, h + 45 * s)),
+        ], sw), 0, H)
+    if j == "ㅐ":                                      # 양 끝을 넉넉히 늘여 그리고 0..H에서 자른다
+        lean = 95 * s / (H - h)                       # 원안의 기울기
+        zig = _Line(-60 * lean, H + 60).to(95 * s, h).to(325 * s, H - h).to(420 * s + 60 * lean, -60)
+        return _clip(zig.outline(sw, pathops.LineJoin.MITER_JOIN), 0, H)
+    if j == "ㅔ":
+        y, x = H - h, 165 * s                         # x = 매달린 기둥 자리
+        return _union([
+            _Line(0, y - 55 * s).curve((55 * s, y - 15 * s), (110 * s, y), (195 * s, y))
+            .curve((340 * s, y), (400 * s, y - 80 * s), (400 * s, y - 185 * s))
+            .curve((400 * s, y - 235 * s), (385 * s, y - 265 * s), (340 * s, y - 285 * s)),
+            _Line(x, y).to(x, low),
+        ], sw)
+    raise KeyError(j)
 
 
 class _Shift:

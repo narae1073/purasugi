@@ -81,7 +81,7 @@ STYLES = {
     "cursive": Style("Purasugi Cursive Proto", "PurasugiCursiveProto-Regular", ROOT / "font" / "PurasugiCursive.ufo",
                      cursive_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                      latin_slant=cursive_glyphs.SLANT),
-    # 해례: 자음은 고딕, 모음은 해례 제자해의 중성 설명(天圓·地平·人立, 闔闢, 陰陽)을 모양 규칙으로 옮김
+    # 해례: 자음은 고딕, 모음은 손으로 쓴 풀어쓰기 모양
     "haerye": Style("Purasugi Haerye Proto", "PurasugiHaeryeProto-Regular", ROOT / "font" / "PurasugiHaerye.ufo",
                     haerye_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
 }
