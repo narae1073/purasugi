@@ -15,9 +15,10 @@ xkb_symbols "basic" {
     key <AD10> { type[Group1] = "ALPHABETIC", [ U3154, UFFC7 ] };  // ㅔ ￇ
     key <AD11> { type[Group1] = "ALPHABETIC", [ U3152, UFFC5 ] };  // ㅒ ￅ
     key <AD12> { type[Group1] = "ALPHABETIC", [ U3156, UFFCB ] };  // ㅖ ￋ
+    key <BKSL> { type[Group1] = "ALPHABETIC", [ U3147, UFFB7 ] };  // ㅇ ﾷ
     key <AC01> { type[Group1] = "ALPHABETIC", [ U3141, UFFB1 ] };  // ㅁ ﾱ
     key <AC02> { type[Group1] = "ALPHABETIC", [ U3134, UFFA4 ] };  // ㄴ ﾤ
-    key <AC03> { type[Group1] = "ALPHABETIC", [ U3147, UFFB7 ] };  // ㅇ ﾷ
+    key <AC03> { type[Group1] = "ALPHABETIC", [ U3181, U114C ] };  // ㆁ ᅌ
     key <AC04> { type[Group1] = "ALPHABETIC", [ U3139, UFFA9 ] };  // ㄹ ﾩ
     key <AC05> { type[Group1] = "ALPHABETIC", [ U314E, UFFBE ] };  // ㅎ ﾾ
     key <AC06> { type[Group1] = "ALPHABETIC", [ U3157, UFFCC ] };  // ㅗ ￌ

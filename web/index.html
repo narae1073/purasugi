@@ -343,7 +343,7 @@ const TERMINAL = new Set([".", "?", "!", "。"]);
 const OPENERS = new Set(['"', "'", "(", "[", "“", "‘", "「", "『"]);
 const CLOSERS = new Set(['"', "'", ")", "]", "”", "’", "」", "』"]);
 
-// 정서법: 첫소리 ㅇ은 쓰지 않고, 받침 ㅇ은 ㄴㄱ, ㅑ는 ㅇㅏ … (규칙은 font/jamo.py에서 생성된 표)
+// 정서법: 첫소리 ㅇ은 쓰지 않고, 받침 ㅇ은 ㆁ, ㅑ는 ㅇㅏ … (규칙은 font/jamo.py에서 생성된 표)
 function syllableToJamo(ch) {
   const cp = ch.codePointAt(0);
   if (cp < 0xac00 || cp > 0xd7a3) return null;
@@ -407,11 +407,11 @@ document.getElementById("copy").onclick = async () => {
 
 // ---------- 화면 키보드 ----------
 const ROWS = [
-  ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight"],
+  ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash"],
   ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL"],
   ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM"],
 ];
-const KEYLABEL = (code) => code.startsWith("Key") ? code.slice(3).toLowerCase() : (code === "BracketLeft" ? "[" : "]");
+const KEYLABEL = (code) => code.startsWith("Key") ? code.slice(3).toLowerCase() : ({ BracketLeft: "[", BracketRight: "]", Backslash: "\\" })[code];
 
 function renderKeyboard(physShift = false) {
   const upper = (physShift || oneShotShift) !== capsLock;

@@ -4,8 +4,8 @@
     .venv/bin/python font/build.py --style serif   →  세리프만
 
 구조
-  - 입력 글리프: 한글 음절 11,172자 + 호환 자모 51자 (빈 글리프; 화면에 직접 그려지지 않음)
-  - 출력 글리프: 기본 자모 28자 × (소문자 / 대문자 / 소문자고정)
+  - 입력 글리프: 한글 음절 11,172자 + 호환 자모 52자 (빈 글리프; 화면에 직접 그려지지 않음)
+  - 출력 글리프: 기본 자모 23자 × (소문자 / 대문자 / 소문자고정)
   - GSUB
       ccmp  : 분해 (항상 켜짐)
                 기존 글(음절·첫가끝 자모)  → 소문자 (자동 대문자 대상)
@@ -133,7 +133,7 @@ def build_glyphs(style: Style):
     print(f"UFO에서 읽은 글리프 {len(drawn)}/{2 * len(J.BASE)}" + (f" (UFO: {UFO.name})" if ufo else " (UFO 없음 — 전부 임시 도형)"))
 
     # 입력 글리프 (빈 글리프)
-    for cp in [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]:
+    for cp in [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.UPPERCASE]:
         add(uni(cp), 0)
         cmap[cp] = uni(cp)
 
@@ -167,8 +167,8 @@ def build_features(glyph_names):
     lcs = [lc(j) for j, _ in J.BASE]
     ucs = [uc(j) for j, _ in J.BASE]
     def glyphs_for(cp):
-        if cp in J.HALFWIDTH:
-            form = uc          # 반각 = 대문자
+        if cp in J.UPPERCASE:
+            form = uc          # 반각 자모(와 ㆁ의 U+114C) = 대문자
         elif cp in J.COMPAT_JAMO:
             form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
         else:
@@ -194,7 +194,7 @@ def build_features(glyph_names):
         f"@CLOSE = {cls(uni(c) for c in (0x22, 0x27, 0x29, 0x5D, 0x2019, 0x201D, 0x300D, 0x300F))};",
         "@SP = [uni0020];",
         # --- ccmp: 기본 분해 ---
-        ms_lookup("PLAIN", [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.HALFWIDTH]),
+        ms_lookup("PLAIN", [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.UPPERCASE]),
         # --- calt: 자동 대문자 ---
         "lookup AUTOCAP_START {\n"
         "  ignore sub @ANY @OPEN @LC';\n  sub @OPEN @LC' by @UC;\n"

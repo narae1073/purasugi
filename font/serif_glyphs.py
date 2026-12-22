@@ -24,11 +24,11 @@ STEM = {True: 88, False: 82}       # 굵은 획 (Noto Serif 실측: 대문자 88
 HAIR = {True: 34, False: 32}       # 가는 획 (Noto Serif 실측: 33–35)
 
 # 소문자는 라틴처럼 위아래 공간도 쓴다. 원칙은 '키 = 모음':
-#   위로 솟음  : ㅏ ㅓ ㅣ ㅐ ㅔ 기둥(l·b·d처럼), ㅗ 꼭지, ㅊ·ㅎ 꼭지(i의 점·t 머리처럼)
+#   위로 솟음  : ㅏ ㅓ ㅣ ㅐ ㅔ 기둥(l·b·d처럼), ㅗ 꼭지, ㅊ·ㅎ 꼭지(i의 점·t 머리처럼), ㆁ 꼬리(자음 중 혼자 끝까지)
 #   아래로 내려감: ㅜ 꼭지(p·q처럼)
 #   몸통 안    : 나머지 자음과 ㅡ.  ㄱ·ㅋ은 일부러 내리지 않는다 — 내려가면 ㅜ와 윤곽이 같아짐
-# 좌표의 "A"·"D"·"TK"는 그리는 시점에 위 높이로 바뀐다 (A=어센더, D=디센더, TK=꼭지 끝)
-L, O, A, D, TK = "l", "o", "A", "D", "TK"
+# 좌표의 "A"·"D"·"TK"·"UT"는 그리는 시점에 위 높이로 바뀐다 (A=어센더, D=디센더, TK=꼭지 끝, UT=대문자 ㆁ 꼬리 끝)
+L, O, A, D, TK, UT = "l", "o", "A", "D", "TK", "UT"
 # 세로 모음 폭은 세리프 전용 (고딕 SHAPES보다 넓게). 세리프 받침이 양옆으로 나가서 좁으면 기둥끼리 붙어 보인다.
 # ㅔ는 첫 기둥을 왼쪽으로 옮겨 두 기둥 사이 빈 공간을 확보한다.
 # bar: 짧은 가로획의 높이. 소문자는 x-height 선에 두어 ㄱ·ㄷ의 윗획과 같은 선에 오게 한다 (t의 가로획처럼).
@@ -44,7 +44,7 @@ def _vowels(top, bar):
     }
 
 
-UPPER_SHAPES = _vowels(1, .5)
+UPPER_SHAPES = {**_vowels(1, .5), "ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, UT)])}
 LOWER_SHAPES = {
     **_vowels(A, 1 - BAR_DROP / (LOWER_H - HAIR[False])),
     "ㅣ": (0.0, [(L, 0, 0, 0, A)]),
@@ -52,6 +52,7 @@ LOWER_SHAPES = {
     "ㅜ": (0.9, [(L, 0, 1, 1, 1), (L, .5, 1, .5, D)]),
     "ㅊ": (0.85, [(L, .5, TK, .5, 1), (L, 0, 1, 1, 1), (L, .5, 1, 0, 0), (L, .5, 1, 1, 0)]),
     "ㅎ": (0.85, [(L, .5, TK, .5, 1), (L, .1, 1, .9, 1), (O, .5, .4, .4)]),
+    "ㆁ": (1.0, [(O, .5, .5, .5), (L, .5, 1, .5, A)]),
 }
 
 # 굵기 (대문자, 소문자)
@@ -131,7 +132,7 @@ def draw(jamo: str, upper: bool, pen) -> int:
 
     # "A"·"D"·"TK" → 세로획 끝 가장자리가 정확히 그 높이에 오는 v 값
     edge_v = {"A": (ASCENDER - t) / (H - t), "D": -DESCENDER / (H - t),
-              "TK": (H + (ASCENDER - H) * 0.6 - t) / (H - t)}
+              "TK": (H + (ASCENDER - H) * 0.6 - t) / (H - t), "UT": (H + 190 - t) / (H - t)}
     strokes = [tuple(edge_v.get(c, c) if isinstance(c, str) and c in edge_v else c for c in st) for st in strokes]
 
     path = pathops.Path()

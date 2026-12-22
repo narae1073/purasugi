@@ -5,6 +5,8 @@
 두벌식 자리를 그대로 쓰되:
   - Shift = 대문자 (반각 자모),  Caps Lock = 대문자 고정.  영어 키보드와 같은 방식
   - 쌍자음은 ㄱㄱ처럼 두 번 치므로 Shift+ㄱ=ㄲ은 없음
+  - d 키는 받침 이응 ㆁ(ng). 두벌식에서 받침 ㅇ을 치는 자리라 "강"은 그대로 r k d
+  - ㅇ(y)만 따로 칠 때는 \\ 키. 보통은 아래 두 글자 단축키로 치므로 거의 쓸 일이 없다
   - ㅑ ㅕ ㅛ ㅠ 자리(i u y b)와 [ ] 키는 두 글자 단축키: ㅇㅏ ㅇㅓ ㅇㅗ ㅇㅜ ㅇㅐ ㅇㅔ
     (정서법에서 ㅑ = ㅇ(y) + ㅏ). 대소문자는 영어와 같이
       Shift → 첫 글자만 대문자 ("Ya"),  Caps Lock → 둘 다 대문자 ("YA")
@@ -23,7 +25,8 @@ KEYS = [
     ("AD01", "KeyQ", "ㅂ"), ("AD02", "KeyW", "ㅈ"), ("AD03", "KeyE", "ㄷ"), ("AD04", "KeyR", "ㄱ"),
     ("AD05", "KeyT", "ㅅ"), ("AD06", "KeyY", "ㅛ"), ("AD07", "KeyU", "ㅕ"), ("AD08", "KeyI", "ㅑ"),
     ("AD09", "KeyO", "ㅐ"), ("AD10", "KeyP", "ㅔ"), ("AD11", "BracketLeft", "ㅒ"), ("AD12", "BracketRight", "ㅖ"),
-    ("AC01", "KeyA", "ㅁ"), ("AC02", "KeyS", "ㄴ"), ("AC03", "KeyD", "ㅇ"), ("AC04", "KeyF", "ㄹ"),
+    ("BKSL", "Backslash", "ㅇ"),
+    ("AC01", "KeyA", "ㅁ"), ("AC02", "KeyS", "ㄴ"), ("AC03", "KeyD", "ㆁ"), ("AC04", "KeyF", "ㄹ"),
     ("AC05", "KeyG", "ㅎ"), ("AC06", "KeyH", "ㅗ"), ("AC07", "KeyJ", "ㅓ"), ("AC08", "KeyK", "ㅏ"),
     ("AC09", "KeyL", "ㅣ"),
     ("AB01", "KeyZ", "ㅋ"), ("AB02", "KeyX", "ㅌ"), ("AB03", "KeyC", "ㅊ"), ("AB04", "KeyV", "ㅍ"),
@@ -86,6 +89,7 @@ def fcitx5_conf() -> str:
 XKB_KEYCODE = {
     **{f"AD{i:02d}": 23 + i for i in range(1, 13)},   # q..]  24..35
     **{f"AC{i:02d}": 37 + i for i in range(1, 10)},   # a..l  38..46
+    "BKSL": 51,                                       # \
     **{f"AB{i:02d}": 51 + i for i in range(1, 8)},    # z..m  52..58
 }
 
@@ -134,7 +138,7 @@ def web_data() -> str:
         "upper": J.UPPER_OF,
         "lower": {up: lo for lo, up in J.UPPER_OF.items()},
         "atoms": {k: "".join(v) for k, v in J.ATOMS.items()},
-        # 음절 분해용: 위치별 자모 (첫소리 ㅇ은 빈 문자열, 받침 ㅇ은 ㄴㄱ)
+        # 음절 분해용: 위치별 자모 (첫소리 ㅇ은 빈 문자열, 받침 ㅇ은 ㆁ)
         "initial": {c: "".join(J.initial_atoms(c)) for c in J._L},
         "final": {c: "".join(J.final_atoms(c)) for c in J._T if c},
         "L": J._L, "V": J._V, "T": J._T,

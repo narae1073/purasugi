@@ -38,6 +38,7 @@ def _loop(x, top=1.0, w=0.42):
 SHAPES = {j: (wf, strokes, 0, len(strokes) - 1) for j, (wf, strokes) in HG.SHAPES.items()}
 SHAPES.update({
     "ㅇ": (0.92, [[("Ocw", .5, .5, .5)]], 0, 0),
+    "ㆁ": (0.92, [[("M", .48, 1.55), ("L", .5, .98)], [("Ocw", .5, .5, .5)]], 1, 1),   # 꼬리는 따로 긋는다
     "ㅎ": (0.84, [[("M", .4, 1.05), ("L", .58, .93)], [("M", .08, .8), ("L", .92, .81)], [("Ocw", .5, .3, .3)]], 1, 2),
     "ㅣ": (0.62, [_loop(.62)], 0, 0),
     "ㅏ": (0.82, [_loop(.5), [("M", .5, .62), ("L", 1, .64)]], 0, 0),
@@ -51,13 +52,17 @@ SHAPES.update({
 })
 
 
+# 대문자 ㆁ의 꼬리는 줄 높이를 넘지 않게 짧다
+UPPER_SHAPES = {"ㆁ": (0.92, [[("M", .48, 1.32), ("L", .5, .98)], [("Ocw", .5, .5, .5)]], 1, 1)}
+
+
 def _join_width(s, base):
     """이음 획: 가늘고 거의 일정한 굵기 (만나는 점에서 앞뒤 글자의 굵기가 같아야 이음매가 안 보임)"""
     return base * JOIN_W * (1 + 0.15 * math.sin(math.pi * s))
 
 
 def draw(jamo: str, upper: bool, pen) -> int:
-    wf, strokes, entry_i, exit_i = SHAPES[jamo]
+    wf, strokes, entry_i, exit_i = (upper and UPPER_SHAPES.get(jamo)) or SHAPES[jamo]
     H = UPPER_H if upper else LOWER_H
     base = PEN[upper]
     W = max(wf * H, base)
