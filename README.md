@@ -234,6 +234,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
 | `keyboard/layout.py` | **키 배열 원본** → fcitx5 배열표·웹 데이터·XKB 파일 생성 |
+| `keyboard/windows/build.ps1`, `package.py` | 윈도우 자판 DLL 컴파일(윈도우에서 실행), 설치 묶음 zip 만들기 |
 | `keyboard/fcitx5/purasugi.cpp` | fcitx5 입력기 애드온 |
 | `keyboard/install.sh` | 입력기 빌드·설치 |
 | `font/guide.py` | 방울을 처음 보는 사람을 위한 안내 그림(`images/bangul-guide.png`)을 그린다. 방울 모양을 고치면 빌드한 뒤 다시 실행한다 |
@@ -271,17 +272,24 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 ## 키보드 (윈도우)
 
 `keyboard/windows/purasugi-keyboard-windows.zip`을 풀어 `setup.exe`를 실행하고, Win+Space로 **Korean (Purasugi linear)**를 고른다.
-배열은 리눅스와 같다. 다른 점은 하나다: Caps Lock을 켠 채 ㅑ 자리를 치면 "YA"가 아니라 "Ya"가 된다 (윈도우 자판 형식의 한계).
+옛 판이 깔려 있으면 먼저 지운다. 깐 뒤에는 로그아웃했다 들어와야 한다 (윈도우는 로그인할 때 읽은 자판을 계속 쓴다).
+
+- **오른쪽 Alt = 한/영.** 누를 때마다 한글과 영어가 바뀌고, 이미 열린 창과 새로 여는 프로그램에 모두 이어진다. 로그인하면 한글로 시작한다.
+- 배열은 리눅스와 같고, 다른 점은 둘이다 (둘 다 윈도우 자판 형식의 한계).
+  - 한글: Caps Lock을 켠 채 ㅑ 자리를 치면 "YA"가 아니라 "Ya"가 된다.
+  - 영어: Caps Lock이 듣지 않는다. 대문자는 Shift로 친다.
 
 윈도우에서 대문자를 쓰려면 이 자판이 필요하다. 대문자는 소문자와 다른 문자라서 윈도우의 한글 입력기로는 칠 수 없고,
 메모장과 워드는 폰트의 자동 대문자 규칙(`calt`)을 한글에 쓰지 않는다 (워드에서 「문맥 대체」를 켜도 같다).
 
-배열을 고치면 설치 파일도 다시 만들어야 한다. 윈도우에 Microsoft Keyboard Layout Creator 1.4를 깔고, 로그인한 화면에서 아래를 실행하면
-「문서」 폴더에 `purasugi` 폴더가 생긴다. 그것을 묶어 zip을 바꾼다.
+배열을 고치면 자판 DLL도 다시 만들어야 한다. Microsoft Keyboard Layout Creator 1.4가 깔린 윈도우에 `purasugi.klc`와 `build.ps1`을 가져가 아래를 실행한다.
 
 ```bat
-"C:\Program Files (x86)\Microsoft Keyboard Layout Creator 1.4\MSKLC.exe" C:\경로\purasugi.klc -build
+powershell -ExecutionPolicy Bypass -File build.ps1
 ```
+
+만들어진 `dll` 폴더를 가져와 `python3 keyboard/windows/package.py dll`로 zip을 바꾼다.
+`.klc`에는 한/영 전환을 적을 자리가 없어서 제작기로 직접 만들지 않는다. `build.ps1`이 제작기가 뽑은 C 원본에 영어 글자와 한/영 키를 더해 컴파일한다.
 
 ## 웹 글쓰기 도구
 
