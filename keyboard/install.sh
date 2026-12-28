@@ -46,5 +46,6 @@ done
 busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 Refresh 2>/dev/null || true
 echo "설치 완료. 입력기 목록에 'Purasugi (풀어쓰기)'가 없으면 시스템 설정 > 입력기에서 추가하세요."
 if [ "$CHANGED" = 1 ] && pgrep -x fcitx5 >/dev/null; then
-  echo "입력기 코드가 바뀌었습니다. fcitx5를 다시 시작해야 적용됩니다 (다시 로그인하거나: pkill -x fcitx5 — KDE가 바로 다시 띄움)."
+  # pkill로 끄면 안 된다: KWin은 정상 종료한 입력기를 다시 띄우지 않아 한글 입력이 끊긴다
+  echo "입력기 코드가 바뀌었습니다. 로그아웃했다 들어오면 적용됩니다."
 fi
