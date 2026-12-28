@@ -236,7 +236,8 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/publish.sh` | 방울과 방울 명조를 개인 사이트(Quartz)와 Obsidian 볼트에 올린다. 문서 속성에 `cssclasses: bangul`이나 `cssclasses: myeongjo`를 넣은 문서의 본문에 쓰인다 |
 | `web/index.html` | 웹 글쓰기 도구 |
 
-라틴 글자와 문장부호 글리프는 Noto Sans CJK(SIL OFL 1.1)에서 가져왔다.
+라틴 글자와 문장부호 글리프는 Noto Sans CJK와 Noto Serif CJK(SIL OFL 1.1)에서 가져왔다. UFO의 `ref.*` 글리프(크기 비교용)도 그렇다.
+저작권 표시와 라이선스 전문은 `licenses/NotoCJK-OFL.txt`에 있다. 이 글리프가 들어간 폰트를 나누어 줄 때는 폰트도 같은 라이선스를 따라야 한다.
 
 ## 키보드 (리눅스 fcitx5)
 
