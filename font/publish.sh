@@ -47,6 +47,12 @@ cat > "$tmp/bangul.css" <<CSS
 .markdown-source-view.mod-cm6.bangul .cm-content {
   font-family: var(--font-text);
 }
+/* 풀어쓰기는 낱말 허리에서 줄을 바꾸면 읽기 어렵다 → 띄어쓰기 자리에서만 */
+.markdown-preview-view.bangul,
+.markdown-source-view.mod-cm6.bangul .cm-line {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .bangul .inline-title,
 .bangul .metadata-container {
   font-family: var(--font-interface);
