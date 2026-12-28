@@ -218,6 +218,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `keyboard/layout.py` | **키 배열 원본** → fcitx5 배열표·웹 데이터·XKB 파일 생성 |
 | `keyboard/fcitx5/purasugi.cpp` | fcitx5 입력기 애드온 |
 | `keyboard/install.sh` | 입력기 빌드·설치 |
+| `font/guide.py` | 방울을 처음 보는 사람을 위한 안내 그림(`images/bangul-guide.png`)을 그린다. 방울 모양을 고치면 빌드한 뒤 다시 실행한다 |
 | `web/index.html` | 웹 글쓰기 도구 |
 
 라틴 글자와 문장부호 글리프는 Noto Sans CJK(SIL OFL 1.1)에서 가져왔다.
