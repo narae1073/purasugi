@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>풀어쓰기 글쓰기</title>
 <script src="purasugi-data.js"></script>
+<script>
+// 브라우저는 한번 읽은 폰트를 켜져 있는 동안 주소로 기억해 두어서, 폰트를 새로 빌드하고 페이지를 다시 열어도
+// 옛 글꼴을 보여 준다. 열 때마다 주소 끝에 다른 값을 붙여 늘 지금 파일을 읽게 한다. (쓰는 글꼴만 내려받는다)
+{
+  const faces = document.createElement("style");
+  faces.textContent = ["", "Serif", "SerifEdit", "Hook", "Hand", "Script", "Cursive", "Bangul"].map((n) =>
+    `@font-face { font-family: "Purasugi${n}"; src: url("Purasugi${n}Proto.otf?v=${Date.now()}") format("opentype"); }`).join("\n");
+  document.head.append(faces);
+}
+</script>
 <style>
-  @font-face { font-family: "Purasugi"; src: url("PurasugiProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiSerif"; src: url("PurasugiSerifProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiSerifEdit"; src: url("PurasugiSerifEditProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiHook"; src: url("PurasugiHookProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiHand"; src: url("PurasugiHandProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiScript"; src: url("PurasugiScriptProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiCursive"; src: url("PurasugiCursiveProto.otf") format("opentype"); }
-  @font-face { font-family: "PurasugiBangul"; src: url("PurasugiBangulProto.otf") format("opentype"); }
   /* 비교용 일반 한글 폰트. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않음 */
   @font-face { font-family: "PlainKorean"; src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular"),
     local("Noto Sans KR"), local("Malgun Gothic"), local("Apple SD Gothic Neo"); }

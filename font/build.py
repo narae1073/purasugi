@@ -212,7 +212,10 @@ def build_features(glyph_names):
 
 
 def build_kerning(font, G):
-    """커닝(GPOS kern). 직접 친 소문자(.lk)는 소문자와 같은 묶음이다."""
+    """커닝(GPOS). 직접 친 소문자(.lk)는 소문자와 같은 묶음이다.
+
+    같은 표를 kern과 dist 두 기능에 등록한다. 파이어폭스는 한글에는 kern을 기본으로 꺼 두지만(font-kerning: auto)
+    dist는 늘 켜 둔다. 같은 lookup이므로 둘 다 켜져도 한 번만 적용된다."""
     def cls(g): return f"[{lc(g[0])} {lk(g[0])}]" if not g[1] else f"[{uc(g[0])}]"
     rules = [f"  pos {cls(l)} {cls(r)} {v};" for (l, r), v in sorted(G.kerning().items())]
     # 빌려온 라틴·문장부호와는 부딪히지 않게만 한다 (ㅡ의 갈고리와 느낌표 등)
@@ -230,7 +233,8 @@ def build_kerning(font, G):
                 if v >= spacing.MIN_KERN:
                     rules.append(f"  pos {pair} {v};")
     fea = ("languagesystem DFLT dflt;\nlanguagesystem hang dflt;\nlanguagesystem latn dflt;\n"
-           "feature kern {\n" + "\n".join(rules) + "\n} kern;")
+           "lookup PAIRS {\n" + "\n".join(rules) + "\n} PAIRS;\n"
+           "feature kern { lookup PAIRS; } kern;\nfeature dist { lookup PAIRS; } dist;")
     addOpenTypeFeaturesFromString(font, fea, tables=["GPOS"])
     print(f"커닝 {len(rules)}쌍")
 
