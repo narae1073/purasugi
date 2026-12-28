@@ -34,7 +34,8 @@ def shaping(style):
     wrong = [chr(cp) for cp in J.SYLLABLES
              if shape("x" + chr(cp), calt=False)[1:] != [f"hj_{J.ROMAN[j]}" for j in J.decompose(cp)]]
     up = J.UPPER_OF
-    cases = (("aㆁ", ["hj_ng.lk"]), ("a" + up["ㆁ"], ["hj_ng.uc"]), ("a" + up["ㄱ"] + up["ㅏ"], ["hj_g.uc", "hj_a.uc"]))
+    cases = (("aㆁ", ["hj_ng.lk"]), ("a" + up["ㆁ"], ["hj_ng.uc"]), ("a" + up["ㄱ"] + up["ㅏ"], ["hj_g.uc", "hj_a.uc"]),
+             ("a" + up["ㅑ"], ["hj_y.uc", "hj_a.lk"]), ("aㅑ", ["hj_y.lk", "hj_a.lk"]))
     wrong += [t for t, want in cases if shape(t)[1:] != want]
     if shape("강")[0] != "hj_g.uc":
         wrong.append("문장 첫 글자")

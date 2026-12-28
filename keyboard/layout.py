@@ -184,30 +184,46 @@ KEYNAME_EXT
 """
 
 
+# 자판 제작기(kbdutool)는 U+1000 이상인 글자를 죽은 키로 만들지 못하고 그 글자를 두 번 찍는 키로 바꿔 버린다.
+# 그래서 .klc에는 번호가 작은 대역 글자(태국 문자)를 적고, package_windows.py가 만들어진 DLL에서 진짜 글자로 바꾼다.
+WINDOWS_STANDIN = {"ㆁ": "\u0e01", J.UPPER_OF["ㆁ"]: "\u0e02"}
+
+
 def windows_klc() -> str:
     """마이크로소프트 Keyboard Layout Creator의 원본 파일 (UTF-16으로 저장해야 한다).
 
-    Caps Lock은 Shift와 같은 일을 한다(Cap 칸이 1). 두 글자를 내는 키(ㅑ)는 "ligature"로 적는데, 윈도우에서는
-    Caps Lock일 때의 두 글자를 따로 정할 수 없다 → Caps Lock을 켜도 "YA"가 아니라 Shift처럼 "Ya"가 된다.
+    d 키(ㆁ)는 뒤에 오는 글자를 보고 정해지는 "죽은 키"다. 두벌식 손버릇대로 ㅇㅏ를 쳐도 되게 하기 위해서다.
+      d + 모음 → 모음만 (아 → ㅏ).  Shift+d + 모음 → 대문자 모음 (소리 없는 ㅇ 대신 모음이 커진다)
+      d + d    → ㆁ 하나 (강아지 = ㄱㅏ ㅇㅇ ㅏㅈㅣ: 받침 ㅇ과 첫소리 ㅇ)
+      그 밖    → ㆁ과 그 글자 (강가 → ㄱㅏㆁㄱㅏ)
+    윈도우의 죽은 키는 다음 키를 칠 때까지 화면에 나오지 않고, 결과로 글자 하나만 낼 수 있다.
+    그래서 ㅑ 자리는 두 글자(ㅇㅏ)가 아니라 ㅑ(U+3151) 하나를 내고, 폰트가 ㅇㅏ로 풀어 보여 준다.
+    Caps Lock은 Shift와 같은 일을 한다(Cap 칸이 1).
     """
-    rows, ligatures = [], []
+    def code(c): return f"{ord(WINDOWS_STANDIN.get(c, c)):04x}"
+
+    rows = []
     for sc, vk, lo, up in WINDOWS_US:
         rows.append((sc, f"{sc:02x}\t{vk}\t0\t{ord(lo):04x}\t{ord(up):04x}\t{'0020' if vk == 'SPACE' else '-1'}"))
     control = {"OEM_4": "001b", "OEM_6": "001d", "OEM_5": "001c"}
     for key, _, j in KEYS:
         sc, vk = WINDOWS_KEY[key]
-        first, first_up, rest, _ = outputs(j)
-        if rest:
-            cells = "%%\t%%"
-            ligatures += [f"{vk}\t{n}\t" + "\t".join(f"{ord(c):04x}" for c in head + rest) for n, head in enumerate((first, first_up))]
-        else:
-            cells = f"{ord(first):04x}\t{ord(first_up):04x}"
-        rows.append((sc, f"{sc:02x}\t{vk}\t1\t{cells}\t{control.get(vk, '-1')}\t// {j}"))
+        lo, up = (f"{code(c)}{'@' if c in WINDOWS_STANDIN else ''}" for c in (j, J.UPPER_OF[j]))
+        rows.append((sc, f"{sc:02x}\t{vk}\t1\t{lo}\t{up}\t{control.get(vk, '-1')}\t// {j}"))
+
+    ng, NG = "ㆁ", J.UPPER_OF["ㆁ"]
+    vowels = [j for _, _, j in KEYS if J.ATOMS[j][-1] in dict(J.VOWELS)]
+    dead_keys = []
+    for first in (ng, NG):
+        pairs = [(j, j if first == ng else J.UPPER_OF[j]) for j in vowels] + [(J.UPPER_OF[j], J.UPPER_OF[j]) for j in vowels]
+        pairs += [(ng, first), (NG, first)]
+        dead_keys += [f"DEADKEY\t{code(first)}", "", *(f"{code(a)}\t{ord(b):04x}\t// {a} -> {b}" for a, b in pairs), ""]
     lines = [
         f'KBD\t{NAME}\t"{DESCRIPTION}"', "", 'COPYRIGHT\t"(c) 2026 narae1073"', "", 'COMPANY\t"narae1073"', "",
-        'LOCALENAME\t"ko-KR"', "", 'LOCALEID\t"00000412"', "", "VERSION\t1.0", "",
+        'LOCALENAME\t"ko-KR"', "", 'LOCALEID\t"00000412"', "", "VERSION\t1.1", "",
         "SHIFTSTATE", "", "0", "1", "2", "", "LAYOUT", "", *(row for _, row in sorted(rows)), "",
-        "LIGATURE", "", *ligatures, "", WINDOWS_KEYNAMES,
+        *dead_keys, WINDOWS_KEYNAMES,
+        "KEYNAME_DEAD", "", f'{code(ng)}\t"IEUNG"', f'{code(NG)}\t"CAPITAL IEUNG"', "",
         "DESCRIPTIONS", "", f"0412\t{DESCRIPTION}", "", "LANGUAGENAMES", "", "0412\tKorean (Korea)", "", "ENDKBD", "",
     ]
     return "\n".join(lines)

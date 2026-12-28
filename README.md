@@ -234,6 +234,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `font/preview.py` | HarfBuzz 조판 + PNG 렌더 |
 | `font/fontconfig/99-purasugi.conf` | 시스템 적용 설정 |
 | `keyboard/layout.py` | **키 배열 원본** → fcitx5 배열표·웹 데이터·XKB 파일 생성 |
+| `keyboard/package_windows.py` | 윈도우 제작기가 만든 자판 묶음을 고쳐 `keyboard/windows/purasugi-keyboard-windows.zip`으로 묶는다 |
 | `keyboard/fcitx5/purasugi.cpp` | fcitx5 입력기 애드온 |
 | `keyboard/install.sh` | 입력기 빌드·설치 |
 | `font/guide.py` | 방울을 처음 보는 사람을 위한 안내 그림(`images/bangul-guide.png`)을 그린다. 방울 모양을 고치면 빌드한 뒤 다시 실행한다 |
@@ -271,17 +272,36 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 ## 키보드 (윈도우)
 
 `keyboard/windows/purasugi-keyboard-windows.zip`을 풀어 `setup.exe`를 실행하고, Win+Space로 **Korean (Purasugi linear)**를 고른다.
-배열은 리눅스와 같다. 다른 점은 하나다: Caps Lock을 켠 채 ㅑ 자리를 치면 "YA"가 아니라 "Ya"가 된다 (윈도우 자판 형식의 한계).
+자리는 리눅스와 같고, 다른 점은 셋이다.
+
+- **`d`는 뒤에 오는 글자를 보고 정해진다.** 두벌식 손버릇대로 「아」를 ㅇㅏ로 쳐도 ㅏ가 되게 하기 위해서다.
+  뒤가 모음이면 소리 없는 첫소리 ㅇ이라 사라지고, 아니면 받침 ㆁ이 된다. ㆁ 바로 뒤에 모음을 쓰려면 `d`를 두 번 친다.
+
+  | 치는 순서 | 나오는 글 |
+  |---|---|
+  | ㅇ ㅏ (아) | ㅏ |
+  | ㄱ ㅏ ㅇ ㄱ ㅏ (강가) | ㄱㅏㆁㄱㅏ |
+  | ㄱ ㅏ ㅇ ㅇ ㅏ ㅈ ㅣ (강아지) | ㄱㅏㆁㅏㅈㅣ |
+  | Shift+ㅇ ㅏ, 또는 ㅇ Shift+ㅏ | 대문자 ㅏ |
+
+  윈도우의 "죽은 키" 기능이라 ㆁ은 다음 글자를 칠 때 화면에 나타난다. 글이 ㆁ으로 끝나면 빈칸이나 마침표까지 쳐야 들어간다.
+- ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ 자리는 두 글자(ㅇㅏ)가 아니라 한 글자(ㅑ U+3151)를 낸다. 죽은 키의 결과는 한 글자여야 하기 때문이다. 폰트는 똑같이 ㅇㅏ로 보여 준다.
+- Caps Lock을 켠 채 ㅑ 자리를 치면 "YA"가 아니라 "Ya"가 된다.
+
+옛 판을 쓰고 있었다면 그것을 지우고 새 판을 깐 뒤 **로그아웃했다 들어와야** 바뀐다. 윈도우가 로그인해 있는 동안은 먼저 읽은 자판을 계속 쓴다.
 
 윈도우에서 대문자를 쓰려면 이 자판이 필요하다. 대문자는 소문자와 다른 문자라서 윈도우의 한글 입력기로는 칠 수 없고,
 메모장과 워드는 폰트의 자동 대문자 규칙(`calt`)을 한글에 쓰지 않는다 (워드에서 「문맥 대체」를 켜도 같다).
 
-배열을 고치면 설치 파일도 다시 만들어야 한다. 윈도우에 Microsoft Keyboard Layout Creator 1.4를 깔고, 로그인한 화면에서 아래를 실행하면
-「문서」 폴더에 `purasugi` 폴더가 생긴다. 그것을 묶어 zip을 바꾼다.
+배열을 고치면 설치 파일도 다시 만들어야 한다. 윈도우에 Microsoft Keyboard Layout Creator 1.4를 깔고, 이 자판이 깔려 있으면 지운다(깔려 있으면 제작기가 창을 띄운 채 멈춘다).
+로그인한 화면에서 아래를 실행하면 「문서」 폴더에 `purasugi` 폴더가 생긴다.
 
 ```bat
 "C:\Program Files (x86)\Microsoft Keyboard Layout Creator 1.4\MSKLC.exe" C:\경로\purasugi.klc -build
 ```
+
+그 폴더를 가져와 `python3 keyboard/package_windows.py 폴더`로 묶는다. **이 단계를 건너뛰면 `d`가 ㆁ 대신 태국 글자를 낸다**:
+제작기는 번호가 U+1000 이상인 글자를 죽은 키로 만들지 못해서, 원본에는 대역 글자를 적어 두고 묶을 때 DLL에서 ㆁ으로 바꾼다.
 
 ## 웹 글쓰기 도구
 
