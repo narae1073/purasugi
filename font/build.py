@@ -308,7 +308,8 @@ def build(style: Style, gsub=None):
     fb.setupHorizontalMetrics({g: (w, 0) for g, w in widths.items()})
     fb.setupHorizontalHeader(ascent=950, descent=-250)
     fb.font["head"].fontRevision = float(VERSION)
-    # 윈도우는 고유 이름(3)과 전체 이름(4)이 없는 폰트를 "올바른 글꼴 파일이 아니"라며 열지 않는다
+    # 고유 이름(3)과 전체 이름(4)을 빼면 안 된다. 이것이 없던 v0.1은 윈도우가 "올바른 글꼴 파일이 아니"라며 열지 않았고,
+    # 이름과 몇 가지 흠을 고친 v0.2는 메모장과 워드에서 잘 된다
     fb.setupNameTable({"familyName": style.family, "styleName": "Regular", "psName": style.ps_name,
                        "uniqueFontIdentifier": f"{VERSION};{style.ps_name}", "fullName": f"{style.family} Regular",
                        "version": f"Version {VERSION}",
