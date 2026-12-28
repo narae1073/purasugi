@@ -35,4 +35,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "풀어쓰기 글꼴 $GITHUB_REF_NAME" --notes-file .github/release.md \
-            build/PurasugiBangulProto.otf build/PurasugiBangulMyeongjoProto.otf "purasugi-fonts-$GITHUB_REF_NAME.zip"
+            build/PurasugiBangulProto.otf build/PurasugiBangulMyeongjoProto.otf "purasugi-fonts-$GITHUB_REF_NAME.zip" \
+            keyboard/windows/purasugi-keyboard-windows.zip

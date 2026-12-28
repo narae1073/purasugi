@@ -266,7 +266,22 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 애드온은 배열과 상관없이 물리 키 위치(키코드)와 Shift/Caps Lock 상태만 보고 자모를 낸다.
 
 배열을 고치려면 `keyboard/layout.py`를 수정하고 `keyboard/install.sh`를 다시 실행한다.
-이 파일 하나가 애드온 배열표, 웹 도구 데이터, XKB 배열 파일(`keyboard/xkb/`, 다른 데스크톱용)을 함께 생성한다.
+이 파일 하나가 애드온 배열표, 웹 도구 데이터, XKB 배열 파일(`keyboard/xkb/`, 다른 데스크톱용), 윈도우 자판 원본(`keyboard/windows/purasugi.klc`)을 함께 생성한다.
+
+## 키보드 (윈도우)
+
+`keyboard/windows/purasugi-keyboard-windows.zip`을 풀어 `setup.exe`를 실행하고, Win+Space로 **Korean (Purasugi linear)**를 고른다.
+배열은 리눅스와 같다. 다른 점은 하나다: Caps Lock을 켠 채 ㅑ 자리를 치면 "YA"가 아니라 "Ya"가 된다 (윈도우 자판 형식의 한계).
+
+윈도우에서 대문자를 쓰려면 이 자판이 필요하다. 대문자는 소문자와 다른 문자라서 윈도우의 한글 입력기로는 칠 수 없고,
+메모장과 워드는 폰트의 자동 대문자 규칙(`calt`)을 한글에 쓰지 않는다 (워드에서 「문맥 대체」를 켜도 같다).
+
+배열을 고치면 설치 파일도 다시 만들어야 한다. 윈도우에 Microsoft Keyboard Layout Creator 1.4를 깔고, 로그인한 화면에서 아래를 실행하면
+「문서」 폴더에 `purasugi` 폴더가 생긴다. 그것을 묶어 zip을 바꾼다.
+
+```bat
+"C:\Program Files (x86)\Microsoft Keyboard Layout Creator 1.4\MSKLC.exe" C:\경로\purasugi.klc -build
+```
 
 ## 웹 글쓰기 도구
 

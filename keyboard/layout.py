@@ -1,4 +1,4 @@
-"""풀어쓰기 키보드 배열 — 유일한 출처. 여기서 XKB(리눅스)·웹 배열 파일을 생성한다.
+"""풀어쓰기 키보드 배열 — 유일한 출처. 여기서 XKB·fcitx5(리눅스), 윈도우, 웹 배열 파일을 생성한다.
 
     .venv/bin/python keyboard/layout.py
 
@@ -130,6 +130,89 @@ def xkb_registry() -> str:
 """
 
 
+# XKB 키 이름 → (윈도우 스캔 코드, 가상 키)
+WINDOWS_KEY = {
+    **{f"AD{i:02d}": (0x0F + i, vk) for i, vk in enumerate([*"QWERTYUIOP", "OEM_4", "OEM_6"], 1)},
+    **{f"AC{i:02d}": (0x1D + i, vk) for i, vk in enumerate("ASDFGHJKL", 1)},
+    "BKSL": (0x2B, "OEM_5"),
+    **{f"AB{i:02d}": (0x2B + i, vk) for i, vk in enumerate("ZXCVBNM", 1)},
+}
+# 자모가 없는 키는 미국 배열 그대로: (스캔 코드, 가상 키, 그냥, Shift)
+WINDOWS_US = [
+    *((0x02 + i, d, d, u) for i, (d, u) in enumerate(zip("1234567890", "!@#$%^&*()"))),
+    (0x0C, "OEM_MINUS", "-", "_"), (0x0D, "OEM_PLUS", "=", "+"), (0x27, "OEM_1", ";", ":"), (0x28, "OEM_7", "'", '"'),
+    (0x29, "OEM_3", "`", "~"), (0x33, "OEM_COMMA", ",", "<"), (0x34, "OEM_PERIOD", ".", ">"), (0x35, "OEM_2", "/", "?"),
+    (0x39, "SPACE", " ", " "), (0x56, "OEM_102", "\\", "|"), (0x53, "DECIMAL", ".", "."),
+]
+WINDOWS_KEYNAMES = """KEYNAME
+
+01	Esc
+0e	Backspace
+0f	Tab
+1c	Enter
+1d	Ctrl
+2a	Shift
+36	"Right Shift"
+37	"Num *"
+38	Alt
+39	Space
+3a	"Caps Lock"
+45	Pause
+46	"Scroll Lock"
+4e	"Num +"
+53	"Num Del"
+54	"Sys Req"
+
+KEYNAME_EXT
+
+1c	"Num Enter"
+1d	"Right Ctrl"
+35	"Num /"
+37	"Prnt Scrn"
+38	"Right Alt"
+45	"Num Lock"
+47	Home
+48	Up
+49	"Page Up"
+4b	Left
+4d	Right
+4f	End
+50	Down
+51	"Page Down"
+52	Insert
+53	Delete
+"""
+
+
+def windows_klc() -> str:
+    """마이크로소프트 Keyboard Layout Creator의 원본 파일 (UTF-16으로 저장해야 한다).
+
+    Caps Lock은 Shift와 같은 일을 한다(Cap 칸이 1). 두 글자를 내는 키(ㅑ)는 "ligature"로 적는데, 윈도우에서는
+    Caps Lock일 때의 두 글자를 따로 정할 수 없다 → Caps Lock을 켜도 "YA"가 아니라 Shift처럼 "Ya"가 된다.
+    """
+    rows, ligatures = [], []
+    for sc, vk, lo, up in WINDOWS_US:
+        rows.append((sc, f"{sc:02x}\t{vk}\t0\t{ord(lo):04x}\t{ord(up):04x}\t{'0020' if vk == 'SPACE' else '-1'}"))
+    control = {"OEM_4": "001b", "OEM_6": "001d", "OEM_5": "001c"}
+    for key, _, j in KEYS:
+        sc, vk = WINDOWS_KEY[key]
+        first, first_up, rest, _ = outputs(j)
+        if rest:
+            cells = "%%\t%%"
+            ligatures += [f"{vk}\t{n}\t" + "\t".join(f"{ord(c):04x}" for c in head + rest) for n, head in enumerate((first, first_up))]
+        else:
+            cells = f"{ord(first):04x}\t{ord(first_up):04x}"
+        rows.append((sc, f"{sc:02x}\t{vk}\t1\t{cells}\t{control.get(vk, '-1')}\t// {j}"))
+    lines = [
+        f'KBD\t{NAME}\t"{DESCRIPTION}"', "", 'COPYRIGHT\t"(c) 2026 narae1073"', "", 'COMPANY\t"narae1073"', "",
+        'LOCALENAME\t"ko-KR"', "", 'LOCALEID\t"00000412"', "", "VERSION\t1.0", "",
+        "SHIFTSTATE", "", "0", "1", "2", "", "LAYOUT", "", *(row for _, row in sorted(rows)), "",
+        "LIGATURE", "", *ligatures, "", WINDOWS_KEYNAMES,
+        "DESCRIPTIONS", "", f"0412\t{DESCRIPTION}", "", "LANGUAGENAMES", "", "0412\tKorean (Korea)", "", "ENDKBD", "",
+    ]
+    return "\n".join(lines)
+
+
 def web_data() -> str:
     """웹 도구용: 키 배열 + 정서법(분해 규칙). 폰트·키보드와 같은 출처."""
     data = {
@@ -154,11 +237,15 @@ def main():
         HERE / "fcitx5" / f"{NAME}.conf": fcitx5_conf(),
         HERE / "fcitx5" / "layout_table.h": fcitx5_table(),
         HERE / "xkb" / "rules" / "evdev.xml": xkb_registry(),
+        HERE / "windows" / f"{NAME}.klc": windows_klc(),
         ROOT / "web" / "purasugi-data.js": web_data(),
     }
     for path, text in out.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        if path.suffix == ".klc":
+            path.write_text(text, encoding="utf-16", newline="\r\n")
+        else:
+            path.write_text(text)
         print(f"wrote {path.relative_to(ROOT)}")
 
 
