@@ -213,9 +213,9 @@ class _NullPen:
 
 def glyphs_for(cp):
     """입력 글자 하나를 푼 낱자모 글리프 이름들"""
-    if cp in J.UPPERCASE:  # 반각 자모(와 ㆁ의 U+114C) = 대문자. 둘로 풀리는 것은 첫 글자만 크다 (ￄ = Ya)
-        return [(lk if k else uc)(j) for k, j in enumerate(J.decompose(cp))]
-    if cp in J.COMPAT_JAMO:
+    if cp in J.UPPERCASE:
+        form = uc          # 반각 자모(와 ㆁ의 U+114C) = 대문자
+    elif cp in J.COMPAT_JAMO:
         form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
     else:
         form = lc          # 기존 모아쓰기 글 = 자동 대문자 대상
