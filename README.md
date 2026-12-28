@@ -17,7 +17,7 @@
 
 ## 폰트
 
-여덟 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
+아홉 가지 스타일이 있다. 규칙(분해·대소문자)은 같고 글리프 모양만 다르다.
 
 | 스타일 | 패밀리 이름 | 글리프 원본 | 임시 도형 | 라틴 |
 |---|---|---|---|---|
@@ -29,8 +29,9 @@
 | 흘림체 | Purasugi Script Proto | `font/PurasugiScript.ufo` | `script_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 필기체 | Purasugi Cursive Proto | `font/PurasugiCursive.ufo` | `cursive_glyphs.py` | Noto Sans CJK (같은 각도로 기울임) |
 | 방울 | Purasugi Bangul Proto | `font/PurasugiBangul.ufo` (아직 없음) | `bangul_glyphs.py` | Noto Sans CJK |
+| 방울 명조 | Purasugi Bangul Myeongjo Proto | `font/PurasugiBangulMyeongjo.ufo` (아직 없음) | `myeongjo_glyphs.py` | Noto Serif CJK |
 
-크기는 스타일마다 같이 들어 있는 라틴 글자에 맞춘다. 소문자는 x, 대문자는 H의 높이다(고딕 계열과 방울 543/733, 세리프 516/728).
+크기는 스타일마다 같이 들어 있는 라틴 글자에 맞춘다. 소문자는 x, 대문자는 H의 높이다(고딕 계열과 방울 543/733, 세리프와 방울 명조 516/728).
 처음에는 세리프 말고는 500/700(필기체 320/430)이라 라틴과 섞어 쓰면 작아 보였다.
 
 세리프 손편집본은 세리프 UFO를 복사해 둔 것으로, Fontra로만 고친다. `make_template.py`로 다시 만들지 않으므로
@@ -98,6 +99,14 @@
   여백만으로 안 맞는 쌍은 커닝(GPOS `kern`·`dist`)으로 보정한다. 파이어폭스는 한글에 `kern`을 기본으로 꺼 두므로 늘 켜져 있는 `dist`에도 같은 표를 등록한다. 모양을 고치면 간격도 저절로 다시 계산된다.
   간격을 손보려면 `bangul_glyphs.py`의 `SIDEBEARING`(전체), `NUDGE`(글자 하나의 왼쪽·오른쪽), `PAIR_NUDGE`(두 글자 사이. 지금은 ㄴㄱ, ㄴㅋ, ㅡㅅ, ㅅㅓ, ㅅㅔ, ㅏㄱ을 좁힌다)나 `spacing.py` 맨 위의 값(`OVERHANG` = ㅡ의 갈고리가 옆 글자를 덮는 한도 등)을 고친다
 - 아직 UFO를 만들지 않았다. 모양을 `bangul_glyphs.py`에서 다듬는 중이라서다. 손으로 고칠 때가 되면 `make_template.py --style bangul`로 만든다
+
+방울 명조는 방울의 뼈대에 명조의 붓놀림을 입힌 세리프체다. 글자의 짜임은 방울과 같고 획만 다르다.
+- 세로획은 굵고(80) 가로획은 가늘다(42). 휘는 획은 기울여 쥔 납작한 펜으로 그은 것처럼 굵기가 흐른다
+- 기둥 꼭대기에는 왼쪽으로 삐친 **부리**가 있고(라틴 l·n의 깃발 세리프와 같은 모양), 발끝은 받침 없이 살짝 여민다.
+  가로획은 뾰족하게 들어와 오른쪽 끝에서 도톰하게 **맺는다**. 받침이 달린 라틴식 세리프와는 여기서 갈린다
+- ㅗ ㅜ ㅡ ㅔ처럼 말린 획의 끝은 둥근 점으로 맺는다 (라틴 a·f·r의 끝처럼)
+- ㅅ ㅈ ㅊ은 왼다리가 가늘게 빠지고 오른다리가 굵게 맺는다
+- 굵기는 `myeongjo_glyphs.py` 맨 위의 `STEM`(세로), `HAIR`(가로)로 조절한다. 간격은 방울과 같은 방법으로 계산한다
 
 ### 정서법 (현재)
 
@@ -168,6 +177,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/preview.py out.png --font script "흘림체 미리보기"
 .venv/bin/python font/preview.py out.png --font cursive "필기체 미리보기"
 .venv/bin/python font/preview.py out.png --font bangul "방울 미리보기"
+.venv/bin/python font/preview.py out.png --font myeongjo "방울 명조 미리보기"
+.venv/bin/python font/check.py                    # 음절이 제대로 풀리는지, 글자가 부딪히지 않는지
+python3 web/check_firefox.py bangul "한글 친구"    # 웹 도구에서 실제로 보이는지
 ```
 
 ### 시스템 전체 적용 (리눅스)

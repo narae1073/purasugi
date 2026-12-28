@@ -7,8 +7,12 @@
   3. 여백만으로 안 맞는 쌍의 나머지를 커닝으로 돌려준다
 모양을 고치면 간격도 저절로 다시 계산된다.
 """
+from functools import cached_property
+
 from fontTools.misc.bezierTools import cubicPointAtT
 from fontTools.pens.basePen import BasePen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
 
 STEP = 10            # 높이를 재는 간격
 DEPTH = 87           # 트인 곳은 가장 튀어나온 점에서 이만큼까지만 빈 면적으로 친다
@@ -134,3 +138,41 @@ def solve(shapes, half, body):
         if abs(v) >= MIN_KERN:
             kern[l, r] = v
     return side, kern
+
+
+class Spaced:
+    """여백 없이 윤곽만 그리는 함수에 여백과 커닝을 붙인다 (방울, 방울 명조가 함께 쓴다).
+
+    outline(자모, 대문자?, pen): 왼쪽 끝 위치는 글자마다 달라도 된다
+    half, body: {대문자?: 여백 목표}, {대문자?: 글자 높이}
+    nudge: {(자모, 대문자?): (왼쪽, 오른쪽)}   계산된 여백에 눈으로 보고 더하는 값
+    pairs: {(왼쪽 자모, 오른쪽 자모): 값}      그 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다
+    """
+
+    def __init__(self, jamos, outline, half, body, nudge, pairs):
+        self.jamos, self.outline, self.half, self.body, self.nudge, self.pairs = jamos, outline, half, body, nudge, pairs
+
+    @cached_property
+    def solved(self):
+        """(옆모습, 글자별 좌우 여백, 커닝). 윤곽에서 계산하므로 모양을 고치면 저절로 바뀐다."""
+        shapes = {(j, u): profile(lambda pen, j=j, u=u: self.outline(j, u, pen)) for j in self.jamos for u in (False, True)}
+        side, kern = solve(shapes, self.half, self.body)
+        for g, (dl, dr) in self.nudge.items():
+            side[g] = (side[g][0] + dl, side[g][1] + dr)
+        for (l, r), v in self.pairs.items():
+            for lu, ru in ((False, False), (True, False), (True, True)):
+                pair = (l, lu), (r, ru)
+                kern[pair] = kern.get(pair, 0) + round(v * (self.body[True] / self.body[False] if ru else 1))
+        return shapes, side, kern
+
+    def draw(self, jamo, upper, pen):
+        left, right = self.solved[1][jamo, upper]
+        bounds = BoundsPen(None)
+        self.outline(jamo, upper, bounds)
+        xmin, _, xmax, _ = bounds.bounds
+        self.outline(jamo, upper, TransformPen(pen, (1, 0, 0, 1, left - xmin, 0)))
+        return round(xmax - xmin) + left + right
+
+    def kerning(self):
+        """{((왼쪽 자모, 대문자?), (오른쪽 자모, 대문자?)): 값}"""
+        return self.solved[2]

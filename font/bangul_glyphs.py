@@ -27,10 +27,8 @@
 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
 import math
-from functools import lru_cache
 
 import pathops
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.qu2cuPen import Qu2CuPen
 
 import jamo as J
@@ -46,9 +44,8 @@ TICK_GAP, TICK_W = 62, 0.42           # 꼭지(짧은 가로획)와 그 아래 �
 HAT = {False: (HAT_STROKE, 35, TICK_GAP),  # ㅎ의 모자: (굵기, 동그라미와의 틈, 꼭지와의 틈). 꼭지 윗변이 어센더에 닿는다
        True: (70, 25, 50)}            # 대문자는 줄 높이(950)를 넘지 않게 더 촘촘히
 SIDEBEARING = {True: 84, False: 71}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
-NUDGE = {("ㅔ", False): (-22, 0),     # 계산된 여백에 눈으로 보고 더하는 값: (자모, 대문자?) → (왼쪽, 오른쪽)
+NUDGE = {("ㅔ", False): (-22, 0),     # 눈으로 보고 더하는 값 (뜻은 spacing.Spaced)
          ("ㅡ", True): (0, 31)}
-# 이 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다
 PAIR_NUDGE = {("ㄴ", "ㄱ"): -125, ("ㄴ", "ㅋ"): -76, ("ㅡ", "ㅅ"): -40, ("ㅅ", "ㅓ"): -35, ("ㅏ", "ㄱ"): -35,
               ("ㅅ", "ㅔ"): -35}
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
@@ -266,16 +263,6 @@ def _vowel(j, upper):
     raise KeyError(j)
 
 
-class _Shift:
-    def __init__(self, out, dx): self.out, self.dx = out, dx
-    def moveTo(self, p): self.out.moveTo((p[0] + self.dx, p[1]))
-    def lineTo(self, p): self.out.lineTo((p[0] + self.dx, p[1]))
-    def curveTo(self, *ps): self.out.curveTo(*[(p[0] + self.dx, p[1]) for p in ps])
-    def qCurveTo(self, *ps): self.out.qCurveTo(*[(p[0] + self.dx, p[1]) if p else None for p in ps])
-    def closePath(self): self.out.closePath()
-    def endPath(self): self.out.endPath()
-
-
 def _outline(jamo, upper, pen):
     """여백을 정하기 전의 윤곽을 그린다 (왼쪽 끝 위치는 글자마다 다르다)."""
     if jamo in VOWELS:
@@ -288,30 +275,5 @@ def _outline(jamo, upper, pen):
     path.draw(Qu2CuPen(pen, max_err=1.0, all_cubic=True))
 
 
-@lru_cache(maxsize=None)
-def _spacing():
-    """(옆모습, 글자별 좌우 여백, 커닝). 윤곽에서 계산하므로 모양을 고치면 저절로 바뀐다."""
-    shapes = {(j, u): spacing.profile(lambda pen, j=j, u=u: _outline(j, u, pen)) for j, _ in J.BASE for u in (False, True)}
-    side, kern = spacing.solve(shapes, SIDEBEARING, {False: LOWER_H, True: UPPER_H})
-    for g, (dl, dr) in NUDGE.items():
-        side[g] = (side[g][0] + dl, side[g][1] + dr)
-    for (l, r), v in PAIR_NUDGE.items():
-        for lu, ru in ((False, False), (True, False), (True, True)):
-            pair = (l, lu), (r, ru)
-            kern[pair] = kern.get(pair, 0) + round(v * (UPPER_H / LOWER_H if ru else 1))
-    return shapes, side, kern
-
-
-def draw(jamo: str, upper: bool, pen) -> int:
-    shapes, side, _ = _spacing()
-    left, right = side[jamo, upper]
-    bounds = BoundsPen(None)
-    _outline(jamo, upper, bounds)
-    xmin, _, xmax, _ = bounds.bounds
-    _outline(jamo, upper, _Shift(pen, left - xmin))
-    return round(xmax - xmin) + left + right
-
-
-def kerning():
-    """{((왼쪽 자모, 대문자?), (오른쪽 자모, 대문자?)): 값}"""
-    return _spacing()[2]
+_spaced = spacing.Spaced([j for j, _ in J.BASE], _outline, SIDEBEARING, {False: LOWER_H, True: UPPER_H}, NUDGE, PAIR_NUDGE)
+draw, kerning = _spaced.draw, _spaced.kerning

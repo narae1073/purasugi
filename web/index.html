@@ -10,7 +10,7 @@
 // 옛 글꼴을 보여 준다. 열 때마다 주소 끝에 다른 값을 붙여 늘 지금 파일을 읽게 한다. (쓰는 글꼴만 내려받는다)
 {
   const faces = document.createElement("style");
-  faces.textContent = ["", "Serif", "SerifEdit", "Hook", "Hand", "Script", "Cursive", "Bangul"].map((n) =>
+  faces.textContent = ["", "Serif", "SerifEdit", "Hook", "Hand", "Script", "Cursive", "Bangul", "BangulMyeongjo"].map((n) =>
     `@font-face { font-family: "Purasugi${n}"; src: url("Purasugi${n}Proto.otf?v=${Date.now()}") format("opentype"); }`).join("\n");
   document.head.append(faces);
 }
@@ -61,6 +61,8 @@
   body.cursive .key .j { font-family: "PurasugiCursive"; }
   body.bangul textarea { font-family: "PurasugiBangul", sans-serif; }
   body.bangul .key .j { font-family: "PurasugiBangul"; }
+  body.myeongjo textarea { font-family: "PurasugiBangulMyeongjo", serif; }
+  body.myeongjo .key .j { font-family: "PurasugiBangulMyeongjo"; }
   select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--panel); color: var(--fg); }
   h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 0 6px; }
@@ -91,7 +93,7 @@
   <div class="bar">
     <button id="modebtn" title="한/영 키(오른쪽 Alt), Ctrl+Space로도 바뀝니다"></button>
     <button id="convert" title="선택한 부분(없으면 전체)의 모아쓰기 음절을 낱자모로 바꿈">모아쓰기 → 풀어쓰기 변환</button>
-    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="serifedit">세리프 (손편집)</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option><option value="cursive">필기체</option><option value="bangul">방울</option></select>
+    <select id="style" title="글꼴"><option value="sans">고딕</option><option value="serif">세리프</option><option value="serifedit">세리프 (손편집)</option><option value="hook">갈고리</option><option value="hand">손글씨</option><option value="script">흘림체</option><option value="cursive">필기체</option><option value="bangul">방울</option><option value="myeongjo">방울 명조</option></select>
     <button id="copy">복사</button>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
@@ -396,6 +398,7 @@ function applyOptions() {
   document.body.classList.toggle("script", styleSel.value === "script");
   document.body.classList.toggle("cursive", styleSel.value === "cursive");
   document.body.classList.toggle("bangul", styleSel.value === "bangul");
+  document.body.classList.toggle("myeongjo", styleSel.value === "myeongjo");
   updateCaret();
 }
 styleSel.onchange = () => { applyOptions(); ed.focus(); };

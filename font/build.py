@@ -36,6 +36,7 @@ import hand_glyphs
 import script_glyphs
 import cursive_glyphs
 import bangul_glyphs
+import myeongjo_glyphs
 import spacing
 from fontTools.pens.transformPen import TransformPen
 
@@ -86,6 +87,10 @@ STYLES = {
     # 방울: 둥글린 자음(ㅁ은 손으로 쓴 멤 모양) + 손으로 쓴 풀어쓰기 모음
     "bangul": Style("Purasugi Bangul Proto", "PurasugiBangulProto-Regular", ROOT / "font" / "PurasugiBangul.ufo",
                     bangul_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
+    # 방울 명조: 방울의 뼈대에 명조의 부리·맺음과 굵기 대비를 입힌 세리프체
+    "myeongjo": Style("Purasugi Bangul Myeongjo Proto", "PurasugiBangulMyeongjoProto-Regular",
+                      ROOT / "font" / "PurasugiBangulMyeongjo.ufo",
+                      myeongjo_glyphs, (NOTO / "NotoSerifCJK-Regular.ttc", "Noto Serif CJK KR")),
 }
 BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
@@ -255,7 +260,7 @@ def build(style: Style, gsub=None):
                        "version": "Version 0.1",
                        # 라틴·문장부호를 OFL 폰트에서 빌려 왔으므로 배포할 때 저작권 표시와 라이선스를 함께 담아야 한다
                        "copyright": f"Latin and punctuation glyphs from {style.latin_source[1]}, "
-                                    "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+                                    f"{latin_font(style)['name'].getDebugName(0).rstrip('.')}, with Reserved Font Name 'Source'.",
                        "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
                        "licenseInfoURL": "https://openfontlicense.org"})
     fb.setupOS2(sTypoAscender=950, sTypoDescender=-250, sTypoLineGap=0,
