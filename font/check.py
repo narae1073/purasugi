@@ -4,6 +4,7 @@
     .venv/bin/python font/check.py bangul myeongjo  # 고른 스타일만
 
   - 한글 음절 11,172자가 정서법대로 풀리는지, 낱자모·대문자·문장 첫 글자가 제대로 나오는지
+  - 윈도우가 요구하는 이름이 다 있는지, 낱자모로 푸는 규칙을 모르는 프로그램에서도 글자가 비어 보이지 않는지
   - 커닝이 있는 스타일(방울, 방울 명조)은 모든 글자 쌍이 서로 부딪히지 않는지
 브라우저에서 실제로 보이는지는 web/check_firefox.py로 본다 (파이어폭스는 한글에 kern을 쓰지 않는 등 다른 점이 있다).
 """
@@ -16,7 +17,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 import jamo as J
-from build import STYLES
+from build import INPUTS, STYLES, glyphs_for
 
 
 def shaping(style):
@@ -37,6 +38,10 @@ def shaping(style):
     wrong += [t for t, want in cases if shape(t)[1:] != want]
     if shape("강")[0] != "hj_g.uc":
         wrong.append("문장 첫 글자")
+    names = {n.nameID for n in font["name"].names if n.platformID == 3}
+    wrong += [f"이름 {i}번 없음" for i in range(1, 7) if i not in names]      # 3, 4번이 없으면 윈도우가 폰트를 열지 않는다
+    cmap = font.getBestCmap()
+    wrong += [f"빈 글자 {chr(cp)}" for cp in INPUTS if glyphs_for(cp) and not font["hmtx"][cmap[cp]][0]]
     return wrong
 
 

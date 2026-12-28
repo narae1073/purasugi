@@ -4,7 +4,7 @@
     .venv/bin/python font/build.py --style serif   →  세리프만
 
 구조
-  - 입력 글리프: 한글 음절 11,172자 + 호환 자모 52자 (빈 글리프; 화면에 직접 그려지지 않음)
+  - 입력 글리프: 한글 음절 11,172자 + 호환 자모 52자 (보통은 낱자모로 바뀌어 화면에 나오지 않는다. draw_inputs 참고)
   - 출력 글리프: 기본 자모 23자 × (소문자 / 대문자 / 소문자고정)
   - GSUB
       ccmp  : 분해 (항상 켜짐)
@@ -23,6 +23,7 @@ from types import ModuleType
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.psCharStrings import T2CharString, T2OutlineExtractor
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTCollection
@@ -41,6 +42,7 @@ import spacing
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
+VERSION = "0.200"      # 폰트 안에 적히는 판 번호. 릴리스 꼬리표(v0.2)와 맞춘다
 NOTO = Path("/usr/share/fonts/noto-cjk")
 
 
@@ -96,6 +98,9 @@ BORROWED = [*range(0x20, 0x7F), 0xB7, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x
             0x2026, 0x3001, 0x3002, 0x300C, 0x300D, 0x300E, 0x300F]
 
 
+INPUTS = [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.UPPERCASE]     # 낱자모로 풀리는 글자들
+
+
 def uni(cp): return f"uni{cp:04X}"
 def lc(j): return f"hj_{J.ROMAN[j]}"
 def uc(j): return f"hj_{J.ROMAN[j]}.uc"
@@ -139,8 +144,8 @@ def build_glyphs(style: Style):
                 add(name, w, lambda pen, j=j, upper=upper: G.draw(j, upper, pen))
     print(f"UFO에서 읽은 글리프 {len(drawn)}/{2 * len(J.BASE)}" + (f" (UFO: {UFO.name})" if ufo else " (UFO 없음 — 전부 임시 도형)"))
 
-    # 입력 글리프 (빈 글리프)
-    for cp in [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.UPPERCASE]:
+    # 입력 글리프. 자리만 만들어 두고 그림은 draw_inputs()가 채운다
+    for cp in INPUTS:
         add(uni(cp), 0)
         cmap[cp] = uni(cp)
 
@@ -161,11 +166,60 @@ def build_glyphs(style: Style):
             add(uni(cp), g.width, g.draw)
         cmap[cp] = uni(cp)
 
+    cmap[0xA0] = uni(0x20)     # 줄바꿈 없는 빈칸
+
     return charstrings, widths, cmap
+
+
+def draw_inputs(cff, widths, kerning):
+    """입력 글리프(강, ㄱ…)에 풀어 쓴 모양을 그려 넣는다.
+
+    보통은 ccmp가 입력 글리프를 낱자모 글리프로 바꾸므로 이 그림은 보이지 않는다. ccmp를 쓰지 않는 프로그램에서
+    글이 빈칸으로 사라지지 않게 하는 대비책이다. (그때는 자동 대문자와 음절 사이 커닝이 빠진다)
+    낱자모의 윤곽을 서브루틴으로 한 번만 담고 음절마다 불러 쓰므로 파일이 크게 늘지 않는다.
+    """
+    chars, subrs = cff.topDictIndex[0].CharStrings, cff.GlobalSubrs
+    letters = {}                 # 글리프 이름 → (서브루틴 번호, 시작점, 끝점, 테두리)
+    for j, _ in J.BASE:
+        for name in (lc(j), uc(j), lk(j)):
+            program = chars[name].program
+            i = next(i for i, t in enumerate(program) if t in ("rmoveto", "hmoveto", "vmoveto"))
+            start = {"rmoveto": tuple(program[i - 2:i]), "hmoveto": (program[i - 1], 0), "vmoveto": (0, program[i - 1])}[program[i]]
+            tracer = T2OutlineExtractor(_NullPen(), [], subrs, 0, 0)
+            tracer.execute(chars[name])
+            letters[name] = len(subrs), start, tracer.currentPoint, chars[name].calcBounds(None)
+            subrs.append(T2CharString(program=[*program[i + 1:-1], "return"]))      # 첫 이동과 endchar를 뺀 나머지
+    bias = 107                   # 서브루틴이 1240개보다 적을 때 CFF가 정한 값
+
+    for cp in INPUTS:
+        names, form = glyphs_for(cp), uni(cp)
+        program, boxes, x, cur = [], [], 0, (0, 0)
+        for k, name in enumerate(names):
+            number, start, end, (x0, y0, x1, y1) = letters[name]
+            boxes.append((x + x0, y0, x + x1, y1))
+            program += [x + start[0] - cur[0], start[1] - cur[1], "rmoveto", number - bias, "callgsubr"]
+            cur = x + end[0], end[1]
+            x += widths[name] + (kerning.get((name, names[k + 1]), 0) if k + 1 < len(names) else 0)
+        widths[form] = x
+        chars[form].program = [x, *program, "endchar"]
+        # 저장할 때까지 테두리를 여러 번 재는데 1만 개를 다시 그려 재면 오래 걸린다 → 아는 값을 바로 돌려준다
+        x0, y0, x1, y1 = zip(*boxes) if boxes else [()] * 4
+        chars[form].calcBounds = lambda _, box=boxes and (min(x0), min(y0), max(x1), max(y1)) or None: box
 
 
 class _NullPen:
     def __getattr__(self, _): return lambda *a, **k: None
+
+
+def glyphs_for(cp):
+    """입력 글자 하나를 푼 낱자모 글리프 이름들"""
+    if cp in J.UPPERCASE:
+        form = uc          # 반각 자모(와 ㆁ의 U+114C) = 대문자
+    elif cp in J.COMPAT_JAMO:
+        form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
+    else:
+        form = lc          # 기존 모아쓰기 글 = 자동 대문자 대상
+    return [form(j) for j in J.decompose(cp)]
 
 
 def build_features(glyph_names):
@@ -173,14 +227,6 @@ def build_features(glyph_names):
 
     lcs = [lc(j) for j, _ in J.BASE]
     ucs = [uc(j) for j, _ in J.BASE]
-    def glyphs_for(cp):
-        if cp in J.UPPERCASE:
-            form = uc          # 반각 자모(와 ㆁ의 U+114C) = 대문자
-        elif cp in J.COMPAT_JAMO:
-            form = lk          # 직접 친 낱자모 = 쓴 그대로 소문자
-        else:
-            form = lc          # 기존 모아쓰기 글 = 자동 대문자 대상
-        return [form(j) for j in J.decompose(cp)]
 
     def ms_lookup(name, cps, per_subtable=1500):
         # 분해 결과가 비면(홀로 쓰인 첫소리 ㅇ) 규칙을 만들지 않는다 → 폭 0인 빈 글리프로 남아 안 보임
@@ -201,7 +247,7 @@ def build_features(glyph_names):
         f"@CLOSE = {cls(uni(c) for c in (0x22, 0x27, 0x29, 0x5D, 0x2019, 0x201D, 0x300D, 0x300F))};",
         "@SP = [uni0020];",
         # --- ccmp: 기본 분해 ---
-        ms_lookup("PLAIN", [*J.SYLLABLES, *J.CONJOINING, *J.COMPAT_JAMO, *J.UPPERCASE]),
+        ms_lookup("PLAIN", INPUTS),
         # --- calt: 자동 대문자 ---
         "lookup AUTOCAP_START {\n"
         "  ignore sub @ANY @OPEN @LC';\n  sub @OPEN @LC' by @UC;\n"
@@ -253,20 +299,28 @@ def build(style: Style, gsub=None):
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
-    fb.setupCFF(style.ps_name, {"FullName": f"{style.family} Regular"}, charstrings, {})
+    fb.setupCFF(style.ps_name, {"FullName": f"{style.family} Regular"}, charstrings,
+                # 획 끝이 맞춰지는 높이(기준선, 소문자, 대문자)와 넘침. 비워 두면 까다롭게 보는 프로그램이 있을 수 있다
+                {"BlueValues": [-12, 0, G.LOWER_H, G.LOWER_H + 12, G.UPPER_H, G.UPPER_H + 12]})
+    kerning = G.kerning() if hasattr(G, "kerning") else {}
+    draw_inputs(fb.font["CFF "].cff, widths,
+                {(form(l[0]), form(r[0])): v for (l, r), v in kerning.items() if not l[1] and not r[1] for form in (lc, lk)})
     fb.setupHorizontalMetrics({g: (w, 0) for g, w in widths.items()})
     fb.setupHorizontalHeader(ascent=950, descent=-250)
+    fb.font["head"].fontRevision = float(VERSION)
+    # 윈도우는 고유 이름(3)과 전체 이름(4)이 없는 폰트를 "올바른 글꼴 파일이 아니"라며 열지 않는다
     fb.setupNameTable({"familyName": style.family, "styleName": "Regular", "psName": style.ps_name,
-                       "version": "Version 0.1",
+                       "uniqueFontIdentifier": f"{VERSION};{style.ps_name}", "fullName": f"{style.family} Regular",
+                       "version": f"Version {VERSION}",
                        # 라틴·문장부호를 OFL 폰트에서 빌려 왔으므로 배포할 때 저작권 표시와 라이선스를 함께 담아야 한다
                        "copyright": "Copyright 2026 narae1073 (https://github.com/narae1073/purasugi). "
                                     f"Latin and punctuation glyphs from {style.latin_source[1]}, "
                                     f"{latin_font(style)['name'].getDebugName(0).rstrip('.')}, with Reserved Font Name 'Source'.",
                        "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
-                       "licenseInfoURL": "https://openfontlicense.org"})
+                       "licenseInfoURL": "https://openfontlicense.org"}, mac=False)
     fb.setupOS2(sTypoAscender=950, sTypoDescender=-250, sTypoLineGap=0,
                 usWinAscent=1000, usWinDescent=300, sxHeight=G.LOWER_H, sCapHeight=G.UPPER_H,
-                achVendID="NONE", fsType=0)
+                achVendID="NONE", fsType=0, fsSelection=0x40)      # 0x40 = 보통 굵기
     fb.setupPost()
     font = fb.font
     # hmtx의 lsb를 실제 윤곽 기준으로 채움
