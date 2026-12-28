@@ -13,7 +13,7 @@
   ㅔ  둥근 지붕에 기둥이 매달려 디센더까지 내려간다. 지붕 오른쪽 끝은 중간에서 멈춰 안으로 살짝 말린다
 대문자는 어센더·디센더 없이 대문자 높이 안에서 같은 모양으로 그린다. ㅡ와 ㅔ만 직각으로 꺾는다 (ㅡ는 키릴 Г 모양).
 
-자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 둥글린다. ㅍ ㅇ ㆁ은 고딕 그대로다.
+자음은 고딕의 폭과 획 구성을 그대로 두고 꺾이는 모서리를 둥글린다. ㅍ은 모양이 고딕과 같고, ㅇ ㆁ은 거의 정원이다.
 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅋ ㅌ은 소문자만 둥글고 대문자는 직각이다 (라틴 E와 e처럼).
   ㄱ ㄴ ㄷ ㄹ ㅂ ㅋ ㅌ   반원까지는 가지 않게, 모서리 사이에 곧은 부분을 남긴다
   ㅅ ㅈ ㅊ      두 다리가 꼭대기에서 곧게 내려오다 양옆으로 휘어 벌어진다
@@ -22,7 +22,7 @@
   ㅁ           손으로 쓴 ㅁ 일곱 개의 펜 길을 평균 낸 뒤 다듬은 모양 (히브리어 멤 מ에서 출발). 정확히 수직인 기둥에서
                아치가 솟아 오른쪽을 돌고, 왼쪽 아래로 내려와 정확히 수평인 가로선과 2처럼 만난다
 
-높이와 굵기는 고딕과 같고, 어센더와 디센더는 같이 들어 있는 라틴 글자(Noto Sans CJK)의 l과 p에 맞춘다.
+대문자 높이와 굵기는 고딕과 같고 소문자 몸통은 그보다 4% 높다. 둥근 획은 위아래로 OVER만큼 넘친다. 어센더와 디센더는 같이 들어 있는 라틴 글자(Noto Sans CJK)의 l과 p에 맞춘다.
 코드의 치수는 소문자 높이가 500(UNIT)일 때의 값이고 s를 곱해 키운다.
 중심선(직선·3차 곡선)에 skia로 굵기를 입히고, 이차 곡선을 3차 곡선으로 바꿔 넣는다.
 """
@@ -34,22 +34,24 @@ from fontTools.pens.qu2cuPen import Qu2CuPen
 import jamo as J
 import placeholder_glyphs as SANS
 import spacing
-from placeholder_glyphs import UPPER_H, LOWER_H, STROKE
+from placeholder_glyphs import UPPER_H, STROKE
 
+LOWER_H = 565                         # 라틴 x(543)보다 4% 높게. 자음이 거의 다 몸통 안에만 있어서 높이가 같으면 작아 보인다
+OVER = 12                             # 둥근 획은 직선보다 이만큼 위아래로 넘쳐야 같은 높이로 보인다 (라틴 o는 13)
 UNIT = 500                            # 아래 도형 치수의 기준이 되는 소문자 높이
 ASCENDER = 796                        # 소문자 기둥 꼭대기 (라틴 l)
 DESCENDER = 229                       # 소문자 ㅓㅔ 기둥이 내려가는 깊이 (라틴 p)
 HAT_STROKE = 78                       # ㅊ ㅎ의 꼭지와 ㅎ의 모자. 가로획이 겹겹이 쌓이므로 조금 가늘게
 TICK_GAP, TICK_W = 62, 0.42           # 꼭지(짧은 가로획)와 그 아래 가로획 사이의 틈, 가로획에 대한 꼭지의 길이
-HAT = {False: (HAT_STROKE, 35, TICK_GAP),  # ㅎ의 모자: (굵기, 동그라미와의 틈, 꼭지와의 틈). 꼭지 윗변이 어센더에 닿는다
-       True: (70, 25, 50)}            # 대문자는 줄 높이(950)를 넘지 않게 더 촘촘히
-SIDEBEARING = {True: 84, False: 71}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
+HAT = {False: (72, 24, 51),                # ㅎ의 모자: (굵기, 동그라미와의 틈, 꼭지와의 틈). 꼭지 윗변이 어센더에 닿는다
+       True: (68, 22, 46)}            # 대문자는 줄 높이(950)를 넘지 않게 더 촘촘히
+TAIL_TOP = 930                        # 대문자 ㆁ의 꼬리 끝 (줄 높이 950 안)
+SIDEBEARING = {True: 84, False: 73}   # 곧은 기둥 옆 여백의 목표. 글자별 여백과 커닝은 여기서 계산한다 (spacing.py)
 NUDGE = {("ㅔ", False): (-22, 0),     # 눈으로 보고 더하는 값 (뜻은 spacing.Spaced)
          ("ㅡ", True): (0, 31)}
-PAIR_NUDGE = {("ㄴ", "ㄱ"): -125, ("ㄴ", "ㅋ"): -76, ("ㅡ", "ㅅ"): -40, ("ㅅ", "ㅓ"): -35, ("ㅏ", "ㄱ"): -35,
-              ("ㅅ", "ㅔ"): -35}
+PAIR_NUDGE = {("ㄴ", "ㄱ"): -130, ("ㄴ", "ㅋ"): -79, ("ㅡ", "ㅅ"): -42, ("ㅅ", "ㅓ"): -36, ("ㅏ", "ㄱ"): -36,
+              ("ㅅ", "ㅔ"): -36}
 VOWELS = set("ㅏㅓㅗㅜㅡㅣㅐㅔ")
-ROUNDED = set("ㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌㅎ")
 SQUARE_CAPS = set("ㄱㄴㄷㄹㅁㅂㅋㅌ")         # 대문자는 직각 (고딕 대문자 그대로)
 
 
@@ -116,6 +118,17 @@ def _box(x0, y0, x1, y1):
     return box
 
 
+def _ellipse(x, y, rx, ry):
+    p, a, b = pathops.Path(), 0.5523 * rx, 0.5523 * ry
+    p.moveTo(x + rx, y)
+    p.cubicTo(x + rx, y + b, x + a, y + ry, x, y + ry)
+    p.cubicTo(x - a, y + ry, x - rx, y + b, x - rx, y)
+    p.cubicTo(x - rx, y - b, x - a, y - ry, x, y - ry)
+    p.cubicTo(x + a, y - ry, x + rx, y - b, x + rx, y)
+    p.close()
+    return p
+
+
 def _clip(path, x0, y0, x1, y1):
     """상자 밖으로 삐져나온 사선 끝을 평평하게 자른다."""
     return pathops.op(path, _box(x0, y0, x1, y1), pathops.PathOp.INTERSECTION, clockwise=False)
@@ -154,12 +167,19 @@ def _consonant(j, upper):
     if j == "ㅂ":
         return _union([_bent((0, H), (0, h, r_cup), (w, h, r_cup), (w, H)),
                        _bent((0, mid + 10 * s), (w, mid + 10 * s))], sw)
-    if j == "ㅎ":                                      # ㅇ 그대로에 모자를 띄워 씌운다
-        ring = pathops.Path()
-        SANS.draw("ㅇ", upper, ring.getPen())
-        x0, _, x1, _ = ring.bounds
-        c, half, (t, gap, tick_gap) = (x0 + x1) / 2, 0.85 * H / 2, HAT[upper]      # 가로획의 폭은 ㅅ ㅈ ㅊ과 같다
-        y = H + gap + t / 2
+    if j == "ㅍ":
+        W = 0.9 * H - sw
+        return _union([_Line(-h, y).to(W + h, y) for y in (h, top)] + [_Line(x, h).to(x, top) for x in (.3 * W, .7 * W)], sw)
+    if j in "ㅇㆁㅎ":
+        c, ry = H / 2, H / 2 + OVER
+        rx = ry - 6
+        ring = pathops.op(_ellipse(c, H / 2, rx, ry), _ellipse(c, H / 2, rx - sw, ry - sw), pathops.PathOp.DIFFERENCE, clockwise=False)
+        if j == "ㅇ":
+            return ring
+        if j == "ㆁ":                                  # 꼬리 끝은 어센더 (대문자는 줄 높이 안)
+            return pathops.op(ring, _Line(c, H - h).to(c, TAIL_TOP if upper else ASCENDER).outline(sw), pathops.PathOp.UNION, clockwise=False)
+        half, (t, gap, tick_gap) = 0.85 * H / 2, HAT[upper]      # ㅎ: ㅇ 그대로에 모자를 띄워 씌운다. 가로획의 폭은 ㅅ ㅈ ㅊ과 같다
+        y = H + OVER + gap + t / 2
         hat = _union([_Line(c - half, y).to(c + half, y), _tick(c, half, y + t + tick_gap)], t)
         return pathops.op(ring, hat, pathops.PathOp.UNION, clockwise=False)
     if j in "ㅅㅈㅊ":
@@ -228,7 +248,7 @@ def _vowel(j, upper):
         return _union([_Line(r + 90 * s, y - 75 * s).curve((r + 75 * s, y - 20 * s), (r + 45 * s, y), (r, y))
                        .curve((r * .4, y), (0, y - r * .4), (0, y - r)).to(0, 0)], sw)
     if j == "ㅗ":
-        W, y, c = 440 * s, H - h, 215 * s             # c = 기둥이 땅에 닿는 자리
+        W, y, c = 440 * s, H + OVER - h, 215 * s             # c = 기둥이 땅에 닿는 자리
         return _union([
             _Line(0, h).to(W, h),
             _Line(c + 115 * s, y - 100 * s).curve((c + 90 * s, y - 30 * s), (c + 45 * s, y), (c - 5 * s, y))
@@ -243,9 +263,9 @@ def _vowel(j, upper):
             _Line(0, y).to(corner[0], y),
             _Line(corner[0] + dx * .5, corner[1] + dy * .5).to(waist[0] + dx * .35, waist[1] + dy * .35)
             .curve((waist[0] + dx * .08, waist[1] + dy * .08), (waist[0] - 5 * s, 235 * s), (235 * s, 215 * s))
-            .curve((330 * s, 180 * s), (325 * s, h), (165 * s, h))
-            .curve((105 * s, h), (55 * s, h + 12 * s), (10 * s, h + 45 * s)),
-        ], sw), -100, 0, 500 * s, H)
+            .curve((330 * s, 180 * s), (325 * s, h - OVER), (165 * s, h - OVER))
+            .curve((105 * s, h - OVER), (55 * s, h + 12 * s - OVER), (10 * s, h + 45 * s)),
+        ], sw), -100, -OVER, 500 * s, H)
     if j == "ㅐ":                                      # H. 가로획은 ㅂ과 같은 높이
         w, y = 310 * s, H / 2 + (0 if upper else 10 * s)
         return _union([_Line(0, 0).to(0, H), _Line(w, 0).to(w, H), _Line(0, y).to(w, y)], sw)
@@ -254,6 +274,7 @@ def _vowel(j, upper):
         if upper:                                     # 대문자는 직각. 지붕 오른쪽 끝이 곧게 내려오다 중간에서 멈춘다
             w = 390 * s
             return _union([_Line(0, y).to(w + h, y), _Line(x, y).to(x, 0), _Line(w, y).to(w, 0.38 * H)], sw)
+        y += OVER
         return _union([
             _Line(0, y - 55 * s).curve((55 * s, y - 15 * s), (110 * s, y), (195 * s, y))
             .curve((340 * s, y), (400 * s, y - 80 * s), (400 * s, y - 185 * s))
@@ -267,11 +288,11 @@ def _outline(jamo, upper, pen):
     """여백을 정하기 전의 윤곽을 그린다 (왼쪽 끝 위치는 글자마다 다르다)."""
     if jamo in VOWELS:
         path = _vowel(jamo, upper)
-    elif jamo in ROUNDED and not (upper and jamo in SQUARE_CAPS):
-        path = _consonant(jamo, upper)
-    else:
-        SANS.draw(jamo, upper, pen)              # ㅍ ㅇ ㆁ과 직각 대문자는 고딕 그대로
+    elif upper and jamo in SQUARE_CAPS:
+        SANS.draw(jamo, upper, pen)              # 고딕 대문자 그대로
         return
+    else:
+        path = _consonant(jamo, upper)
     path.draw(Qu2CuPen(pen, max_err=1.0, all_cubic=True))
 
 

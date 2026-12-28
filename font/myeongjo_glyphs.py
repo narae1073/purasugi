@@ -18,15 +18,15 @@ from fontTools.pens.qu2cuPen import Qu2CuPen
 import hand_glyphs as HG
 import jamo as J
 import spacing
-from bangul_glyphs import UNIT, VOWELS, _Line, _bent, _box, _clip
+from bangul_glyphs import OVER, UNIT, VOWELS, _Line, _bent, _box, _clip, _ellipse
 
-LOWER_H, UPPER_H = 516, 728           # Noto Serif CJK의 x, H
+LOWER_H, UPPER_H = 537, 728           # 대문자는 Noto Serif CJK의 H. 소문자는 x(516)보다 4% 높게 (까닭은 bangul_glyphs.LOWER_H)
 ASCENDER, DESCENDER = 805, 260        # l, p
 STEM = {True: 88, False: 80}          # 세로획
 HAIR = {True: 46, False: 42}          # 가로획
 TILT = math.radians(10)               # 펜을 기울인 각도
 CAP_TOP = 935                         # 대문자 ㅎ의 모자, ㆁ의 꼬리가 솟는 한도 (줄 높이 950 안)
-SIDEBEARING = {True: 70, False: 58}
+SIDEBEARING = {True: 70, False: 60}
 NUDGE = {}
 PAIR_NUDGE = {("ㄴ", "ㄱ"): -80, ("ㄴ", "ㅋ"): -50, ("ㅡ", "ㅅ"): -35, ("ㅅ", "ㅓ"): -25, ("ㅅ", "ㅔ"): -30, ("ㅏ", "ㄱ"): -30}
 
@@ -36,17 +36,6 @@ def _join(*paths):
     for p in paths:
         out = pathops.op(out, p, pathops.PathOp.UNION, clockwise=False)
     return out
-
-
-def _ellipse(x, y, rx, ry):
-    p, a, b = pathops.Path(), 0.5523 * rx, 0.5523 * ry
-    p.moveTo(x + rx, y)
-    p.cubicTo(x + rx, y + b, x + a, y + ry, x, y + ry)
-    p.cubicTo(x - a, y + ry, x - rx, y + b, x - rx, y)
-    p.cubicTo(x - rx, y - b, x - a, y - ry, x, y - ry)
-    p.cubicTo(x + a, y - ry, x + rx, y - b, x + rx, y)
-    p.close()
-    return p
 
 
 class _Brush:
@@ -266,11 +255,11 @@ def _consonant(j, upper):
         return b.path()
     if j in "ㅇㆁㅎ":
         rx = H / 2
-        b.ring(rx, H / 2, rx, H / 2 + 6)
+        b.ring(rx, H / 2, rx + 4, H / 2 + OVER)
         if j == "ㆁ":
             b.stem(rx, H - t / 2, CAP_TOP if upper else ASCENDER, beak=.9, foot=False)
         elif j == "ㅎ":
-            half, y = 0.44 * H, H + 6 + (32 if upper else 38) + t / 2
+            half, y = 0.44 * H, H + OVER + (28 if upper else 36) + t / 2
             b.bar(rx - half, rx + half, y).tick(rx, (CAP_TOP if upper else ASCENDER) - .74 * T, 2.1 * T)
         return b.path()
     raise KeyError(j)
@@ -313,7 +302,7 @@ def _vowel(j, upper):
                .curve((r * 1.45, y), (r * 1.72, y - 12 * s), (r * 1.84, y - 46 * s)))
         return b.drop((r * 1.84, y - 46 * s), (r * 1.72, y - 12 * s), 1).path()
     if j == "ㅗ":
-        W, y, c = 452 * s, H - t / 2, 215 * s
+        W, y, c = 452 * s, H + OVER - t / 2, 215 * s
         b.bar(-T * .1, W, t / 2, dip=.35)
         end, ctrl = (c + 118 * s, y - 78 * s), (c + 98 * s, y - 24 * s)
         b.flow(_Line(*end).curve(ctrl, (c + 48 * s, y), (c - 2 * s, y))
@@ -324,13 +313,14 @@ def _vowel(j, upper):
         y = H - t / 2
         corner, waist = (340 * s, y), (186 * s, 282 * s)
         dx, dy = corner[0] - waist[0], corner[1] - waist[1]
-        end, ctrl = (22 * s, t / 2 + 66 * s), (44 * s, t / 2 + 14 * s)
+        low = t / 2 - OVER                            # 배의 바닥 (둥그니 넘친다)
+        end, ctrl = (22 * s, low + 66 * s), (44 * s, low + 14 * s)
         b.bar(-T * .35, corner[0], y, leave=False)
         b.flow(_Line(corner[0] + dx * .3, y + dy * .3).to(waist[0] + dx * .30, waist[1] + dy * .30)
                .curve((waist[0] + dx * .05, waist[1] + dy * .05), (waist[0] + 4 * s, 250 * s), (232 * s, 236 * s))
                .curve((322 * s, 208 * s), (348 * s, 176 * s), (348 * s, 140 * s))
-               .curve((348 * s, 62 * s), (262 * s, t / 2), (160 * s, t / 2))
-               .curve((104 * s, t / 2), ctrl, end), clip=(-2 * T, 0, 600 * s, H))
+               .curve((348 * s, 62 * s), (262 * s, low), (160 * s, low))
+               .curve((104 * s, low), ctrl, end), clip=(-2 * T, -OVER, 600 * s, H))
         return b.drop(end, ctrl, 1).path()
     if j == "ㅐ":
         w, y = 322 * s, H / 2 + (0 if upper else 8 * s)
@@ -341,6 +331,7 @@ def _vowel(j, upper):
             w = 392 * s
             return (b.bar(-T * .6, w, y, leave=False).shoulder(w, y).stem(x, 0, y, beak=0)
                     .stem(w, 0.36 * H, y - t / 2, beak=0).path())
+        y += OVER
         end, ctrl = (366 * s, y - 268 * s), (400 * s, y - 246 * s)
         b.leg((-8 * s, y - 66 * s), (44 * s, y - 16 * s), (112 * s, y), (198 * s, y), .30 * T, t)
         b.flow(_Line(190 * s, y).to(198 * s, y).curve((342 * s, y), (412 * s, y - 78 * s), (412 * s, y - 176 * s))
