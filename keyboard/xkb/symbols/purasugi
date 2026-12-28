@@ -8,14 +8,9 @@ xkb_symbols "basic" {
     key <AD03> { type[Group1] = "ALPHABETIC", [ U3137, UFFA7 ] };  // ㄷ ﾧ
     key <AD04> { type[Group1] = "ALPHABETIC", [ U3131, UFFA1 ] };  // ㄱ ﾡ
     key <AD05> { type[Group1] = "ALPHABETIC", [ U3145, UFFB5 ] };  // ㅅ ﾵ
-    key <AD06> { type[Group1] = "ALPHABETIC", [ U315B, UFFD2 ] };  // ㅛ ￒ
-    key <AD07> { type[Group1] = "ALPHABETIC", [ U3155, UFFCA ] };  // ㅕ ￊ
-    key <AD08> { type[Group1] = "ALPHABETIC", [ U3151, UFFC4 ] };  // ㅑ ￄ
+    key <AD08> { type[Group1] = "ALPHABETIC", [ U3147, UFFB7 ] };  // ㅇ ﾷ
     key <AD09> { type[Group1] = "ALPHABETIC", [ U3150, UFFC3 ] };  // ㅐ ￃ
     key <AD10> { type[Group1] = "ALPHABETIC", [ U3154, UFFC7 ] };  // ㅔ ￇ
-    key <AD11> { type[Group1] = "ALPHABETIC", [ U3152, UFFC5 ] };  // ㅒ ￅ
-    key <AD12> { type[Group1] = "ALPHABETIC", [ U3156, UFFCB ] };  // ㅖ ￋ
-    key <BKSL> { type[Group1] = "ALPHABETIC", [ U3147, UFFB7 ] };  // ㅇ ﾷ
     key <AC01> { type[Group1] = "ALPHABETIC", [ U3141, UFFB1 ] };  // ㅁ ﾱ
     key <AC02> { type[Group1] = "ALPHABETIC", [ U3134, UFFA4 ] };  // ㄴ ﾤ
     key <AC03> { type[Group1] = "ALPHABETIC", [ U3181, U114C ] };  // ㆁ ᅌ
@@ -29,9 +24,11 @@ xkb_symbols "basic" {
     key <AB02> { type[Group1] = "ALPHABETIC", [ U314C, UFFBC ] };  // ㅌ ﾼ
     key <AB03> { type[Group1] = "ALPHABETIC", [ U314A, UFFBA ] };  // ㅊ ﾺ
     key <AB04> { type[Group1] = "ALPHABETIC", [ U314D, UFFBD ] };  // ㅍ ﾽ
-    key <AB05> { type[Group1] = "ALPHABETIC", [ U3160, UFFD7 ] };  // ㅠ ￗ
     key <AB06> { type[Group1] = "ALPHABETIC", [ U315C, UFFD3 ] };  // ㅜ ￓ
     key <AB07> { type[Group1] = "ALPHABETIC", [ U3161, UFFDA ] };  // ㅡ ￚ
+    key <AD06> { [ VoidSymbol, VoidSymbol ] };  // KeyY 비움
+    key <AD07> { [ VoidSymbol, VoidSymbol ] };  // KeyU 비움
+    key <AB05> { [ VoidSymbol, VoidSymbol ] };  // KeyB 비움
     include "kr(ralt_hangul)"   // 오른쪽 Alt = 한/영
     include "kr(rctrl_hanja)"   // 오른쪽 Ctrl = 한자
 };

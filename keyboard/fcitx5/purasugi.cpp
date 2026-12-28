@@ -3,8 +3,7 @@
 // 키보드 배열(XKB)에 의존하지 않고 물리 키 위치(키코드)와 Shift/Caps Lock 상태만 보고
 // 자모를 바로 입력한다. 조합(ㄱ+ㅏ→가)은 하지 않는다. 키 하나 = 자모 하나.
 //   소문자 = 호환 자모 (ㄱ U+3131…),  대문자 = 반각 자모 (ﾡ U+FFA1…, ㆁ만 U+114C)
-// ㅑ 자리 같은 키는 두 글자(ㅇㅏ)를 낸다: 첫 글자는 Shift·Caps Lock, 나머지는 Caps Lock만 따른다
-// (영어처럼 Shift+ㅑ → "Ya", Caps Lock → "YA").
+// 비워 둔 키(y u b 자리)는 아무것도 내지 않고 삼킨다. 그냥 넘기면 앱에 영어 글자가 찍힌다.
 // 배열표 layout_table.h 는 keyboard/layout.py 가 생성한다.
 #include <fcitx/addonfactory.h>
 #include <fcitx/addoninstance.h>
@@ -38,9 +37,10 @@ public:
                 // 영어와 같음: Shift 또는 Caps Lock → 대문자, 둘 다 → 소문자
                 const bool caps = states.test(fcitx::KeyState::CapsLock);
                 const bool upper = states.test(fcitx::KeyState::Shift) != caps;
-                std::string text = upper ? k.first_upper : k.first_lower;
-                text += caps ? k.rest_upper : k.rest_lower;
-                event.inputContext()->commitString(text);
+                const std::string text = upper ? k.upper : k.lower;
+                if (!text.empty()) {
+                    event.inputContext()->commitString(text);
+                }
                 event.filterAndAccept();
                 return;
             }
