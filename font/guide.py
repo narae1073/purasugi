@@ -74,25 +74,19 @@ class Sheet:
 
 def draw(path):
     s = Sheet()
-    # 제목: 이름을 그 글꼴로 쓴다
-    s.text(NEW, linear("방울"), PAD - 7, 182, 140)
-    s.text(BOLD, "방울 글꼴 읽는 법", W - PAD, 134, 42, anchor="end")
-    s.text(OLD, "한글을 한 줄로 풀어 쓰는 글꼴", W - PAD, 180, 29, SOFT, "end")
-    s.rule(230)
-
     # 모음 여덟: 짝끼리는 붙이고 짝 사이는 벌린다
     pair, gap = 176, (W - 2 * PAD - 4 * 176) / 3
     for i, v in enumerate("ㅏㅓㅗㅜㅡㅣㅐㅔ"):
-        x, y = PAD + (pair + gap) * (i % 4), 356 + 160 * (i // 4)
+        x, y = PAD + (pair + gap) * (i % 4), 156 + 160 * (i // 4)
         s.text(OLD, v, x + 24, y + 2, 58, SOFT, "middle")
         s.arrow(x + 62, y - 22)
         s.text(NEW, v, x + 144, y, 108, anchor="middle")
-    s.rule(596)
+    s.rule(396)
 
     # 이응 셋: 쓰는 글자, 뜻, 보기
     rows = (("ㆁ", "받침 이응", "옛이응 모양", "강"), ("ㅇ", "y 소리", "야 여 요 유", "야"), (None, "소리 없는 첫 이응", "쓰지 않음", "아"))
     for i, (sign, head, note, ex) in enumerate(rows):
-        y = 716 + 126 * i
+        y = 516 + 126 * i
         if sign:
             s.text(NEW, sign, PAD + 34, y, 84, anchor="middle")
         else:
@@ -103,14 +97,14 @@ def draw(path):
         s.text(OLD, ex, 736, y + 2, 62, SOFT, "middle")
         s.arrow(784, y - 22)
         s.text(NEW, linear(ex), 844, y, 92)
-    s.rule(1034)
+    s.rule(834)
 
     # 보기: 음절마다 색을 번갈아 원문과 짝을 보인다
     word = "안녕하세요"
     parts = [linear(c) for c in word]
-    s.text(OLD, word, W / 2, 1122, 56, anchor="middle", colors=[TONES[i % 2] for i in range(len(word))])
-    s.text(NEW, "".join(parts), W / 2, 1258, 124, anchor="middle", colors=[TONES[i % 2] for i, p in enumerate(parts) for _ in p])
-    s.save(path, 1350)
+    s.text(OLD, word, W / 2, 922, 56, anchor="middle", colors=[TONES[i % 2] for i in range(len(word))])
+    s.text(NEW, "".join(parts), W / 2, 1058, 124, anchor="middle", colors=[TONES[i % 2] for i, p in enumerate(parts) for _ in p])
+    s.save(path, 1150)
 
 
 if __name__ == "__main__":
