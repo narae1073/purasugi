@@ -2,6 +2,10 @@
 
 문자(풀어쓰기 폰트)와 언어(관계를 표시하지 않는 문법) 두 갈래의 실험.
 
+**폰트 내려받기: [릴리스](https://github.com/narae1073/purasugi/releases/latest).** 처음이면 방울(`PurasugiBangulProto.otf`)부터.
+
+![방울 읽는 법](images/bangul-guide.png)
+
 ## 개요
 
 글은 두 종류가 있고, 폰트는 둘 다 풀어쓰기로 보여준다.
@@ -234,6 +238,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `keyboard/install.sh` | 입력기 빌드·설치 |
 | `font/guide.py` | 방울을 처음 보는 사람을 위한 안내 그림(`images/bangul-guide.png`)을 그린다. 방울 모양을 고치면 빌드한 뒤 다시 실행한다 |
 | `font/publish.sh` | 방울과 방울 명조를 개인 사이트(Quartz)와 Obsidian 볼트에 올린다. 문서 속성에 `cssclasses: bangul`이나 `cssclasses: myeongjo`를 넣은 문서의 본문에 쓰인다 |
+| `.github/workflows/release.yml` | `v0.1` 같은 꼬리표를 올리면 GitHub이 폰트를 빌드해 릴리스에 올린다. 설명은 `.github/release.md` |
 | `web/index.html` | 웹 글쓰기 도구 |
 
 라틴 글자와 문장부호 글리프는 Noto Sans CJK와 Noto Serif CJK(SIL OFL 1.1)에서 가져왔다. UFO의 `ref.*` 글리프(크기 비교용)도 그렇다.

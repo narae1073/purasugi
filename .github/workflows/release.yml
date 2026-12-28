@@ -1,0 +1,38 @@
+# v로 시작하는 꼬리표를 올리면 커밋된 원본으로 폰트를 빌드해 릴리스에 올린다.
+#   git tag v0.1 && git push origin v0.1
+# 릴리스 설명은 .github/release.md 에 쓴다.
+name: 폰트 릴리스
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  fonts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: 라틴 글자를 빌려 올 Noto CJK 설치
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends fonts-noto-cjk
+          sudo ln -s /usr/share/fonts/opentype/noto /usr/share/fonts/noto-cjk
+      - name: 빌드와 검사
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          .venv/bin/python font/build.py
+          .venv/bin/python font/check.py
+      - name: 묶기
+        run: |
+          mkdir purasugi-fonts
+          cp build/*.otf OFL.txt licenses/NotoCJK-OFL.txt purasugi-fonts/
+          rm purasugi-fonts/PurasugiSerifEditProto.otf   # 손으로 고치는 중인 사본이라 뺀다
+          zip -rq "purasugi-fonts-$GITHUB_REF_NAME.zip" purasugi-fonts
+      - name: 릴리스 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "풀어쓰기 글꼴 $GITHUB_REF_NAME" --notes-file .github/release.md \
+            build/PurasugiBangulProto.otf build/PurasugiBangulMyeongjoProto.otf "purasugi-fonts-$GITHUB_REF_NAME.zip"
