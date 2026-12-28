@@ -231,7 +231,7 @@ fc-match 'serif:lang=ko'    # → Purasugi Serif Proto
 | `keyboard/fcitx5/purasugi.cpp` | fcitx5 입력기 애드온 |
 | `keyboard/install.sh` | 입력기 빌드·설치 |
 | `font/guide.py` | 방울을 처음 보는 사람을 위한 안내 그림(`images/bangul-guide.png`)을 그린다. 방울 모양을 고치면 빌드한 뒤 다시 실행한다 |
-| `font/publish.sh` | 방울을 개인 사이트(Quartz)와 Obsidian 볼트에 올린다. 문서 속성에 `cssclasses: bangul`을 넣은 문서의 본문에 쓰인다 |
+| `font/publish.sh` | 방울과 방울 명조를 개인 사이트(Quartz)와 Obsidian 볼트에 올린다. 문서 속성에 `cssclasses: bangul`이나 `cssclasses: myeongjo`를 넣은 문서의 본문에 쓰인다 |
 | `web/index.html` | 웹 글쓰기 도구 |
 
 라틴 글자와 문장부호 글리프는 Noto Sans CJK(SIL OFL 1.1)에서 가져왔다.
