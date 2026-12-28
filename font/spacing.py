@@ -146,7 +146,8 @@ class Spaced:
     outline(자모, 대문자?, pen): 왼쪽 끝 위치는 글자마다 달라도 된다
     half, body: {대문자?: 여백 목표}, {대문자?: 글자 높이}
     nudge: {(자모, 대문자?): (왼쪽, 오른쪽)}   계산된 여백에 눈으로 보고 더하는 값
-    pairs: {(왼쪽 자모, 오른쪽 자모): 값}      그 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다
+    pairs: {(왼쪽 자모, 오른쪽 자모): 값}      그 쌍의 커닝에만 더하는 값. 소문자 기준이고 대문자끼리는 키에 맞춰 커진다.
+                                              좁히더라도 두 윤곽이 CLEAR보다 가까워지지는 않는다
     """
 
     def __init__(self, jamos, outline, half, body, nudge, pairs):
@@ -162,7 +163,8 @@ class Spaced:
         for (l, r), v in self.pairs.items():
             for lu, ru in ((False, False), (True, False), (True, True)):
                 pair = (l, lu), (r, ru)
-                kern[pair] = kern.get(pair, 0) + round(v * (self.body[True] / self.body[False] if ru else 1))
+                nearest = clearance(shapes[l, lu], shapes[r, ru]) - side[l, lu][1] - side[r, ru][0]
+                kern[pair] = max(kern.get(pair, 0) + round(v * (self.body[True] / self.body[False] if ru else 1)), round(nearest))
         return shapes, side, kern
 
     def draw(self, jamo, upper, pen):
