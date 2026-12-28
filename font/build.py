@@ -259,7 +259,8 @@ def build(style: Style, gsub=None):
     fb.setupNameTable({"familyName": style.family, "styleName": "Regular", "psName": style.ps_name,
                        "version": "Version 0.1",
                        # 라틴·문장부호를 OFL 폰트에서 빌려 왔으므로 배포할 때 저작권 표시와 라이선스를 함께 담아야 한다
-                       "copyright": f"Latin and punctuation glyphs from {style.latin_source[1]}, "
+                       "copyright": "Copyright 2026 narae1073 (https://github.com/narae1073/purasugi). "
+                                    f"Latin and punctuation glyphs from {style.latin_source[1]}, "
                                     f"{latin_font(style)['name'].getDebugName(0).rstrip('.')}, with Reserved Font Name 'Source'.",
                        "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
                        "licenseInfoURL": "https://openfontlicense.org"})

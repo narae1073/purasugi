@@ -278,3 +278,10 @@ keyboard/install.sh   # 빌드(g++) 후 ~/.local/share/fcitx5 에 등록. 시스
 
 `grammar/`: 화자와 청자의 관계를 문장마다 표시하지 않는 한국어 실험. SVO 어순, 어미 없는 동사, 띄어 쓴 조사, 관사와 엄격한 복수.
 규칙과 예문은 [grammar/README.md](grammar/README.md)에 있다.
+
+## 라이선스
+
+- **폰트: SIL Open Font License 1.1** (`OFL.txt`). 글자 모양을 담은 것, 곧 `font/*.ufo`와 `font/*_glyphs.py`, 그리고 이것으로 빌드한 폰트가 여기에 든다.
+  빌려 온 Noto 라틴 글자의 저작권 표시는 `licenses/NotoCJK-OFL.txt`에 있다
+- **코드: MIT** (`LICENSE`). 나머지 빌드·검사 스크립트, 키보드, 웹 글쓰기 도구
+- `grammar/`의 글은 폰트도 코드도 아니어서 아직 정하지 않았다
