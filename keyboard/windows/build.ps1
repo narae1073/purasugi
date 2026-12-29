@@ -5,7 +5,8 @@
 제작기의 .klc에는 한/영 전환을 적을 자리가 없다. 그래서 제작기에 C 원본까지만 만들게 하고, 여기서 더한 뒤 제작기에 든 컴파일러로 묶는다.
   - 오른쪽 Alt(와 한/영 키) = VK_HANGUL. 이 부호는 일본어 자판의 가나 고정(VK_KANA)과 같은 0x15라,
     한 번 누르면 켜지고 다시 누르면 꺼지는 "가나 고정" 상태가 Caps Lock처럼 윈도우에 남는다
-  - 글자 키에 KANALOK 표시를 하고, 가나 고정이 켜졌을 때 낼 영어 글자를 넷째, 다섯째 칸에 적는다
+  - 글자 키 A~Z에 KANALOK 표시를 하고, 가나 고정이 켜졌을 때 낼 영어 글자를 넷째, 다섯째 칸에 적는다.
+    한글일 때 비워 둔 키(Y U B)도 영어 칸은 있다. 숫자와 기호 키는 어느 쪽이든 같다
 윈도우는 가나 고정이 켜진 글자에는 Caps Lock을 적용하지 않는다(CAPLOK, SGCAPS, CAPLOKALTGR을 모두 시험했다).
 그래서 영어일 때는 Caps Lock이 듣지 않고 Shift로만 대문자를 친다.
 -Plain을 주면 아무것도 더하지 않고 컴파일한다 (제작기가 만든 DLL과 견주어 볼 때 쓴다).
@@ -31,15 +32,12 @@ function Swap([string]$text, [string]$old, [string]$new) {
 }
 
 function Add-Latin([string]$c) {
-    $other = @{ VK_OEM_4 = "'['", "'{'"; VK_OEM_6 = "']'", "'}'"; VK_OEM_5 = "'\\'", "'|'" }
-    $letters = [regex]::Matches($c, "(?m)^  \{('?)(\w+)'?\s*,CAPLOK (,\S+\s*,\S+\s*,\S+\s*)\},\r?\n")   # 자모가 있는 키 = CAPLOK 표시가 있는 줄
-    if ($letters.Count -ne 29) { throw "자모 키가 29개가 아니라 $($letters.Count)개" }
+    $letters = [regex]::Matches($c, "(?m)^  \{'([A-Z])'\s*,CAPLOK (,\S+\s*,\S+\s*,\S+\s*)\},\r?\n")   # 영어 글자 키 = CAPLOK 표시가 있는 줄 (한글일 때 비워 둔 키도 들어 있다)
+    if ($letters.Count -ne 26) { throw "글자 키가 26개가 아니라 $($letters.Count)개" }
     $rows = foreach ($m in $letters) {
-        $vk = $m.Groups[2].Value
-        $lo, $up = if ($m.Groups[1].Value) { "'" + $vk.ToLower() + "'"; "'$vk'" } else { $other[$vk] }
         $c = $c.Replace($m.Value, "")
-        $name = $m.Groups[1].Value + $vk + $m.Groups[1].Value
-        "  {$name, CAPLOK | KANALOK $($m.Groups[3].Value),$lo, $up },"
+        $up = $m.Groups[1].Value
+        "  {'$up', CAPLOK | KANALOK $($m.Groups[2].Value),'$($up.ToLower())', '$up' },"
     }
     $table = "static ALLOC_SECTION_LDATA VK_TO_WCHARS5 aVkToWch5[] = {`r`n" + ($rows -join "`r`n") + "`r`n  {0, 0, 0, 0, 0, 0, 0}`r`n};`r`n`r`n"
     $c = Swap $c "static ALLOC_SECTION_LDATA VK_TO_WCHARS3 aVkToWch3[] = {" ($table + "static ALLOC_SECTION_LDATA VK_TO_WCHARS3 aVkToWch3[] = {")
