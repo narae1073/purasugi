@@ -66,7 +66,7 @@
 
 **리눅스(fcitx5)**: 빌드 환경을 갖춘 뒤(아래) `keyboard/install.sh`를 실행하고, 입력기 설정에서 **Purasugi (풀어쓰기)**를 더합니다.
 
-**웹**: [풀어쓰기 써보기](https://narae1073.github.io/purasugi/)에서 설치하지 않고 바로 쳐 볼 수 있습니다. 평소 쓰던 자판으로 쳐도 풀어서 보여 줍니다. 풀어쓴 글을 읽어 보는 [읽기](https://narae1073.github.io/purasugi/read/)도 있습니다.
+**웹**: [풀어쓰기 써보기](https://narae1073.github.io/purasugi/)에서 설치하지 않고 바로 쳐 볼 수 있습니다. 평소 쓰던 자판으로 쳐도 풀어서 보여 줍니다. 풀어쓴 글을 읽어 보는 [읽기](https://narae1073.github.io/purasugi/read/)와 [개발 노트](https://narae1073.github.io/purasugi/note/)도 있습니다.
 
 ## 직접 빌드하기
 

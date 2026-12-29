@@ -15,6 +15,11 @@ GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae107
               문단 안에서 줄을 바꾸면 그대로 바뀐다 (시).
 
               * * *               ← 장면이 바뀌는 자리
+
+개발 노트는 web/note.md 한 파일이다. # 제목, ## 작은 제목, 문단(빈 줄로 나눔)에 그림 세 가지를 쓴다.
+  == 고딕 동틀 녘               그 폰트로 쓴 한 줄
+  :: 방울 ㅏ ㅓ^ 이_를          글자마다 크게, 밑에 보통 글자. ^는 대문자, _는 빈칸
+  !! keyboard.png 설명          images/ 의 그림
 """
 import html
 import re
@@ -26,6 +31,9 @@ from urllib.parse import quote
 
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
+sys.path.insert(0, str(ROOT / "font"))
+import jamo as J  # noqa: E402
+
 FONTS = ["", "Serif", "Hook", "Hand", "Bangul", "BangulMyeongjo"]
 e = html.escape
 
@@ -53,7 +61,58 @@ class Text:
                          for p in self.paragraphs)
 
 
-def page(title, description, up, main, tools=""):
+FACES = {"고딕": "S", "세리프": "R", "갈고리": "K", "손글씨": "H", "방울": "B", "방울명조": "M"}     # read.css의 글꼴 이름
+
+
+def figure(lines):
+    """개발 노트의 그림 줄들 (== 와 ::). 이어진 줄은 한 상자에 담는다"""
+    out = []
+    for line in lines:
+        kind, face, rest = line.split(maxsplit=2)
+        style = f'style="font-family:{FACES[face]}"'
+        if kind == "==":
+            out.append(f'<div class="line"><small>{face}</small><span {style}>{e(rest)}</span></div>')
+            continue
+        items = []
+        for token in rest.split():
+            plain = token.rstrip("^").replace("_", " ")
+            # 낱자모로 풀어 넣는다. 모아 쓴 글이면 폰트가 첫 글자를 대문자로 바꾼다
+            letters = "".join("".join(J.decompose(ord(c))) if ord(c) in J.SYLLABLES else c for c in plain)
+            if token.endswith("^"):
+                letters = "".join(J.UPPER_OF[c] for c in letters)
+            items.append(f'<span class="item"><span {style}>{e(letters)}</span><small>{e(plain)}</small></span>')
+        out.append(f'<div class="glyphs"><small>{face}</small>{"".join(items)}</div>')
+    return '<div class="figure">' + "".join(out) + "</div>"
+
+
+def note_page(source):
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", source.replace("\r\n", "\n")) if b.strip()]
+    title, out, images = "개발 노트", [], []
+    for b in blocks:
+        if b.startswith("## "):
+            out.append(f"<h2>{e(b[3:])}</h2>")
+        elif b.startswith("# "):
+            title = b[2:]
+            out.append(f"<h1>{e(title)}</h1>")
+        elif b.startswith(("== ", ":: ")):
+            out.append(figure(b.split("\n")))
+        elif b.startswith("!! "):
+            name, alt = b[3:].split(maxsplit=1)
+            images.append(name)
+            out.append(f'<img src="../{name}" alt="{e(alt)}">')
+        else:
+            out.append(f"<p>{e(b).replace(chr(10), '<br>')}</p>")
+    return page(f"{title} — 풀어쓰기", "풀어쓰기 폰트 방울을 만들며 적은 글", "../", '<article class="note">\n' + "\n".join(out) + "\n</article>", on="note"), images
+
+
+def tabs(up, on):
+    """읽을 글이나 노트가 없으면 그 탭도 없다"""
+    items = [("write", up or "./", "써보기", True), ("read", f"{up}read/", "읽기", any((WEB / "texts").glob("*.md"))),
+             ("note", f"{up}note/", "개발 노트", (WEB / "note.md").exists())]
+    return "".join(f'<a href="{url}"{" class=" + chr(34) + "on" + chr(34) if name == on else ""}>{label}</a>' for name, url, label, there in items if there)
+
+
+def page(title, description, up, main, tools="", on="read"):
     """up = 사이트 첫 화면까지의 상대 주소"""
     return f"""<!doctype html>
 <html lang="ko">
@@ -69,7 +128,7 @@ def page(title, description, up, main, tools=""):
 <link rel="stylesheet" href="{up}read.css">
 </head>
 <body>
-<header><div class="in"><nav><a href="{up}">써보기</a><a href="{up}read/" class="on">읽기</a></nav>{tools}</div></header>
+<header><div class="in"><nav>{tabs(up, on)}</nav>{tools}</div></header>
 <main>
 {main}
 </main>
@@ -112,8 +171,7 @@ def main(out):
     out.mkdir(parents=True, exist_ok=True)
     texts = [Text(p) for p in sorted((WEB / "texts").glob("*.md"))]
     index = (WEB / "index.html").read_text().replace("../images/", "")
-    if not texts:
-        index = re.sub(r"\n.*data-read.*", "", index)           # 읽을 글이 없으면 읽기 탭도 없다
+    index = re.sub(r"<!-- tabs -->.*?<!-- /tabs -->", lambda _: tabs("", "write"), index, flags=re.S)
     (out / "index.html").write_text(index)
     for f in (WEB / "purasugi-data.js", WEB / "read.css", WEB / "read.js", WEB / "icon.svg", ROOT / "images" / "bangul-guide.png",
               ROOT / "OFL.txt", ROOT / "licenses" / "NotoCJK-OFL.txt"):
@@ -124,6 +182,12 @@ def main(out):
     for text, following in zip(texts, [*texts[1:], None]):
         (out / "read" / text.slug).mkdir(exist_ok=True)
         (out / "read" / text.slug / "index.html").write_text(text_page(text, following))
+    if (WEB / "note.md").exists():
+        body, images = note_page((WEB / "note.md").read_text(encoding="utf-8-sig"))
+        (out / "note").mkdir(exist_ok=True)
+        (out / "note" / "index.html").write_text(body)
+        for name in images:
+            shutil.copy(ROOT / "images" / name, out)
     jobs = []
     for n in FONTS:
         otf = Path(shutil.copy(ROOT / "build" / f"Purasugi{n}Proto.otf", out))
