@@ -5,11 +5,11 @@
 @font-face { font-family: "R"; src: url("PurasugiSerifProto.woff2") format("woff2"); }
 @font-face { font-family: "K"; src: url("PurasugiHookProto.woff2") format("woff2"); }
 @font-face { font-family: "H"; src: url("PurasugiHandProto.woff2") format("woff2"); }
-/* 원래 글을 보일 일반 글꼴. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않는다 */
+/* 원래 글과, 풀어쓰기 폰트에 없는 한자를 보일 일반 글꼴. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않는다 */
 @font-face { font-family: "Plain"; src: local("Noto Serif CJK KR"), local("NotoSerifCJKkr-Regular"), local("Noto Serif KR"),
   local("AppleMyungjo"), local("Batang"), local("Noto Sans CJK KR"), local("Noto Sans KR"), local("Apple SD Gothic Neo"), local("Malgun Gothic"); }
 :root { --bg: #f7f6f3; --fg: #1d1d1b; --soft: #55534d; --muted: #77756f; --line: #dddbd4; --panel: #fff; --tint: #ebe9e2; --accent: #0f7a72;
-  --face: "M"; --size: 23px; }
+  --face: "M", "Plain", serif; --size: 23px; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #18181a; --fg: #ecebe8; --soft: #bdbbb4; --muted: #9a988f; --line: #34343a; --panel: #222226; --tint: #26262b; --accent: #5cc4ba; }
 }
@@ -32,7 +32,7 @@ nav a.on { color: var(--fg); font-weight: 700; }
 button, select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); cursor: pointer; }
 button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 main { max-width: 760px; margin: 0 auto; padding: 30px 20px 90px; }
-.h { font: 28px/1.25 "M"; }
+.h { font: 28px/1.25 "M", "Plain", serif; }
 
 /* 목록 */
 .lead { margin: 0 0 18px; color: var(--muted); }
@@ -41,7 +41,7 @@ main { max-width: 760px; margin: 0 auto; padding: 30px 20px 90px; }
 .row:last-of-type { border-bottom: 1px solid var(--line); }
 .row:hover { background: var(--tint); }
 .row .o { align-self: center; text-align: right; font-size: 14px; color: var(--muted); }
-.row .l { grid-column: 1 / -1; font: 18px/1.5 "M"; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .l { grid-column: 1 / -1; font: 18px/1.5 "M", "Plain", serif; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .m { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
 .row b { color: var(--accent); font-weight: 600; }
 

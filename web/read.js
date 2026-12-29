@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 if ($("font")) {
   const root = document.documentElement, keep = { get: (k) => { try { return localStorage[k]; } catch { return null; } },
                                                   set: (k, v) => { try { localStorage[k] = v; } catch {} } };
-  const setFont = (f) => { $("font").value = f; root.style.setProperty("--face", `"${f}"`); };
+  const setFont = (f) => { $("font").value = f; root.style.setProperty("--face", `"${f}", "Plain", serif`); };
   $("font").onchange = (e) => { setFont(e.target.value); keep.set("font", e.target.value); };
   if (keep.get("font") === "B") setFont("B"); else $("font").value = "M";
 
