@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "keyboard"))
 import layout  # noqa: E402
 
 IMAGES = ROOT / "images"
-SAMPLE = "다람쥐 헌 쳇바퀴에 타고파"
+SAMPLE = "동틀 녘 나무에 햇빛 포개짐"             # 기본 글자 23개가 모두 들어 있다
 W, PAD = 1080, 84
 INK, SOFT, LINE = "#17181c", "#8b8f98", "#dfe1e6"
 TONES = (INK, "#0f7a72")                # 보기 낱말의 음절을 번갈아 칠한다
@@ -114,7 +114,7 @@ def draw(path):
 def preview(style):
     """글꼴 하나로 쓴 한 줄. 견주어 볼 수 있게 글자 크기와 기준선이 모두 같다. 첫 글자는 폰트가 대문자로 바꾼다"""
     s = Sheet()
-    s.text(load(STYLES[style].out), SAMPLE, 40, 84, 62)
+    s.text(load(STYLES[style].out), SAMPLE, 40, 82, 58)
     s.save(IMAGES / f"preview-{style}.png", 124)
 
 
