@@ -40,7 +40,7 @@ import spacing
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "0.400"      # 폰트 안에 적히는 판 번호. 릴리스 꼬리표(v0.4)와 맞춘다
+VERSION = "0.500"      # 폰트 안에 적히는 판 번호. 릴리스 꼬리표(v0.5)와 맞춘다
 NOTO = Path("/usr/share/fonts/noto-cjk")
 
 
