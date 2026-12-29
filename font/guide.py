@@ -1,10 +1,11 @@
-"""README에 넣는 그림: 방울을 처음 보는 사람을 위한 안내(bangul-guide.png)와 글꼴마다의 미리보기(preview-*.png).
+"""README에 넣는 그림: 방울을 처음 보는 사람을 위한 안내(bangul-guide.png), 글꼴마다의 미리보기(preview-*.png), 자판(keyboard.png).
 
     .venv/bin/python font/guide.py
 
 글자는 모두 윤곽으로 그려 넣으므로, 글자 모양을 고치면 빌드한 뒤 다시 실행하면 된다.
 """
 import subprocess
+import sys
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -12,6 +13,9 @@ from fontTools.ttLib import TTCollection
 
 import jamo as J
 from build import NOTO, ROOT, STYLES
+
+sys.path.insert(0, str(ROOT / "keyboard"))
+import layout  # noqa: E402
 
 IMAGES = ROOT / "images"
 SAMPLE = "다람쥐 헌 쳇바퀴에 타고파"
@@ -114,10 +118,38 @@ def preview(style):
     s.save(IMAGES / f"preview-{style}.png", 124)
 
 
+def keyboard(path):
+    """키마다 방울 글자를 크게, 영어 글자와 보통 낱자모를 작게. 두벌식과 다른 자리(ㆁ, ㅇ)는 색을 달리한다"""
+    s, accent = Sheet(), TONES[1]
+    letters = {code: j for _, code, j in layout.KEYS}
+    size, high, gap, left, top = 68, 88, 8, 46, 40
+    for r, (row, shift) in enumerate((("qwertyuiop[]\\", 0), ("asdfghjkl", 0.25), ("zxcvbnm", 0.75))):
+        for c, key in enumerate(row):
+            x, y = left + (c + shift) * (size + gap), top + r * (high + gap)
+            j = letters.get("Key" + key.upper())
+            new = j in ("ㆁ", "ㅇ")
+            empty = key.isalpha() and not j
+            s.out.append(f'<rect x="{x}" y="{y}" width="{size}" height="{high}" rx="10" fill="{"#f3f4f6" if empty else "#e6f3f1" if new else "#fff"}" '
+                         f'stroke="{accent if new else LINE}" stroke-width="2"/>')
+            if not key.isalpha():
+                s.text(NEW, key, x + size / 2, y + 58, 38, INK, "middle")
+                continue
+            s.text(OLD, key, x + 10, y + 22, 17, SOFT)
+            if j:
+                s.text(NEW, j, x + size / 2, y + 60, 44, accent if new else INK, "middle")
+                s.text(OLD, j, x + size - 9, y + high - 9, 15, SOFT, "end")
+    y = top + 3 * (high + gap) + 24
+    for x, fill, edge, note in ((left, "#e6f3f1", accent, "두벌식과 다른 자리: d는 받침 이응, i는 y 소리 이응"), (left + 560, "#f3f4f6", LINE, "비운 자리")):
+        s.out.append(f'<rect x="{x}" y="{y - 15}" width="18" height="18" rx="4" fill="{fill}" stroke="{edge}" stroke-width="2"/>')
+        s.text(OLD, note, x + 28, y, 20, SOFT)
+    s.save(path, y + 34)
+
+
 if __name__ == "__main__":
     IMAGES.mkdir(exist_ok=True)
     draw(IMAGES / "bangul-guide.png")
     for name in STYLES:
         if name != "serifedit":                    # 손으로 고치는 중인 사본
             preview(name)
+    keyboard(IMAGES / "keyboard.png")
     print(f"wrote {IMAGES}")

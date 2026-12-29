@@ -63,9 +63,10 @@
 
 모아쓰지 않고 낱자모와 대문자를 직접 치고 싶을 때만 필요합니다. 두벌식 자리에서 누른 키가 그대로 한 글자로 찍힙니다.
 
+![풀어쓰기 자판](images/keyboard.png)
+
 - Shift와 Caps Lock은 대문자입니다. 쌍자음은 두 번 칩니다.
-- ㆁ은 `d`, ㅇ(y 소리)은 `i`입니다. 여 = `i` `j` (ㅇㅓ)
-- `y` `u` `b`는 비어 있습니다.
+- ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ는 ㅇ과 모음으로 나누어 칩니다. 여 = `i` `j` (ㅇㅓ)
 
 **윈도우**: [릴리스](https://github.com/narae1073/purasugi/releases/latest)의 `purasugi-keyboard-windows.zip`을 풀어 `setup.exe`를 실행하고, 로그아웃했다 들어와 Win+Space로 **Korean (Purasugi linear)**를 고릅니다. 오른쪽 Alt가 한/영 키이고, 영어일 때는 Caps Lock이 듣지 않습니다.
 
