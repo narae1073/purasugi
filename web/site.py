@@ -7,8 +7,8 @@ GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae107
 
 읽을 글은 web/texts/ 에 파일 하나씩 넣는다. 목록, 글자 수, 다음 글 링크는 저절로 만들어진다.
   파일 이름   02-동백꽃.md        앞의 숫자가 목록 순서, 나머지가 주소(read/동백꽃/)가 된다
-  내용        제목: 동백꽃
-              지은이: 김유정
+  내용        제목: 동백꽃          (없으면 파일 이름이 제목이 된다. 붙임표는 빈칸으로)
+              지은이: 김유정        (없어도 된다)
               출처: https://…     (없어도 된다)
 
               첫 문단. 문단은 빈 줄로 나눈다.
@@ -42,11 +42,15 @@ e = html.escape
 class Text:
     def __init__(self, path):
         self.slug = re.sub(r"^\d+-", "", path.stem)
-        head, _, body = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip().partition("\n\n")
-        info = dict(re.split(r":\s*", line, maxsplit=1) for line in head.split("\n") if ":" in line)
-        if "제목" not in info or not body.strip():
-            raise SystemExit(f"{path}: 첫머리에 「제목: …」을 쓰고, 한 줄 띄운 뒤 글을 쓴다")
-        self.title, self.author, self.source = info["제목"], info.get("지은이", ""), info.get("출처", "")
+        body = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip()
+        info, head = {}, re.match(r"(?:(?:제목|지은이|출처):.*(?:\n|$))+", body)
+        if head:
+            info = {k: v.strip() for k, v in (line.split(":", 1) for line in head[0].strip().split("\n"))}
+            body = body[head.end():]
+        if not re.search("[가-힣]", body):
+            raise SystemExit(f"{path}: 글이 비어 있다")
+        self.title = info.get("제목") or self.slug.replace("-", " ")
+        self.author, self.source = info.get("지은이", ""), info.get("출처", "")
         self.paragraphs = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
         self.url = quote(self.slug) + "/"
 
@@ -168,8 +172,8 @@ def text_page(text, following):
 
 def list_page(texts):
     rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{e(t.title)}</span><span class="o">{e(t.title)}</span>
-<span class="l">{e(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}{" · <b>처음이면 이 글부터</b>" if i == 0 else ""}</span></a>"""
-                     for i, t in enumerate(texts))
+<span class="l">{e(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}</span></a>"""
+                     for t in texts)
     return page("풀어쓰기로 읽기", "한글을 낱자모로 풀어 한 줄로 쓴 글을 읽어 보는 곳", "../",
                 f'<p class="lead">풀어쓰기로 읽는 글입니다. 막히면 문단을 눌러 원래 글을 볼 수 있습니다.</p>\n{rows}')
 
