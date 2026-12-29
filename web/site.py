@@ -94,7 +94,9 @@ def text_page(text, following):
 {text.body()}
 </article>
 <footer>{onward}<p><a href="../">목록으로</a>{" · " + source if source else ""}</p></footer>
-<aside id="table"><button id="tabletoggle">글자표</button><div id="letters"></div></aside>""", TOOLS)
+<button id="tableshow">글자표</button>
+<aside id="table" aria-label="글자표"><div class="bar"><button id="tablesize" title="끌어서 크기 바꾸기" aria-label="글자표 크기 (위아래 화살표로도 바꿈)"><svg viewBox="0 0 12 12"><path d="M1.5 5V1.5H5M1.5 1.5l9 9M10.5 7v3.5H7"/></svg></button>
+<span>글자표</span><button id="tablehide" title="숨기기" aria-label="글자표 숨기기">−</button></div><div id="letters"></div></aside>""", TOOLS)
 
 
 def list_page(texts):

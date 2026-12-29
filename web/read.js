@@ -24,11 +24,36 @@ if ($("font")) {
     $("orig").classList.toggle("on", document.body.classList.toggle("orig"));
   };
 
-  const NOTE = { "ㅇ": "y 소리", "ㆁ": "받침 ㅇ" };
+  const NOTE = { "ㅇ": "y", "ㆁ": "받침ㅇ" };
   for (const c of "ㅏㅓㅗㅜㅡㅣㅐㅔㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌㅍㅎㆁㅇ") {
-    const d = document.createElement("div"), s = document.createElement("small");
-    s.textContent = NOTE[c] || c; d.append(c, s); $("letters").append(d);
+    const d = document.createElement("div"), big = document.createElement("span"), small = document.createElement("small");
+    big.textContent = c; small.textContent = NOTE[c] || c; d.append(big, small); $("letters").append(d);
   }
-  if (innerWidth >= 1500) $("table").classList.add("open");                  // 본문을 가리지 않을 만큼 넓을 때만 펴 둔다
-  $("tabletoggle").onclick = () => $("table").classList.toggle("open");
+
+  // 글자표: 넓은 화면이면 펴 두고, 숨기거나 편 것과 크기는 기억한다
+  const table = $("table");
+  const show = (on) => { document.body.classList.toggle("tableopen", on); if (on) fit(); };
+  $("tableshow").onclick = () => { show(true); keep.set("table", "open"); };
+  $("tablehide").onclick = () => { show(false); keep.set("table", "hidden"); };
+
+  // 오른쪽 아래에 붙어 있으므로 왼쪽 위 모서리를 끈다. 화면 밖으로 나가지 않는 크기까지만
+  let unit = Number(keep.get("unit")) || 10;
+  function fit(want = unit) {
+    const max = Math.min((innerWidth - 32) / 29.8, (innerHeight - 96) / 15);
+    unit = Math.max(7, Math.min(want, max, 40));
+    table.style.setProperty("--table", unit + "px");
+  }
+  const grip = $("tablesize");
+  grip.onpointerdown = (e) => {
+    const box = table.getBoundingClientRect(), from = unit, dx = e.clientX, dy = e.clientY;
+    grip.setPointerCapture(e.pointerId);
+    grip.onpointermove = (m) => fit(from * Math.max((box.width + dx - m.clientX) / box.width, (box.height + dy - m.clientY) / box.height));
+    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; keep.set("unit", unit); };
+  };
+  grip.onkeydown = (e) => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (step) { e.preventDefault(); fit(unit + step); keep.set("unit", unit); }
+  };
+  addEventListener("resize", () => fit());
+  show(keep.get("table") ? keep.get("table") === "open" : innerWidth >= 1500);        // 본문을 가리지 않을 만큼 넓을 때만
 }

@@ -34,8 +34,9 @@ const LOCAL = location.protocol === "file:";
     :root { --bg: #18181a; --fg: #ecebe8; --muted: #9a988f; --line: #34343a; --panel: #222226; --accent: #7fa2ff; }
   }
   * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
-  /* 읽기 화면(read.css)의 머리와 높이와 선이 같다 */
+  /* 읽기 화면(read.css)의 머리와 높이, 선, 메뉴 자리가 같다 */
   #nav { border-bottom: 1px solid var(--line); }
   #nav div { max-width: 900px; min-height: 54px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; }
   #nav a { margin-right: 14px; color: var(--muted); text-decoration: none; }

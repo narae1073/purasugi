@@ -10,11 +10,12 @@
   :root { --bg: #18181a; --fg: #ecebe8; --soft: #bdbbb4; --muted: #9a988f; --line: #34343a; --panel: #222226; --tint: #26262b; --accent: #5cc4ba; }
 }
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }        /* 긴 글과 짧은 목록 사이에서 메뉴가 옆으로 밀리지 않게 */
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif;
   word-break: keep-all; overflow-wrap: anywhere; }      /* 줄은 띄어쓰기에서만 바꾼다. 낱말이 끊기면 읽기 어렵다 */
 a { color: inherit; }
 header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
-.in { max-width: 760px; min-height: 54px; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.in { max-width: 900px; min-height: 54px; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 nav { flex: 1; white-space: nowrap; }
 nav a { margin-right: 14px; color: var(--muted); text-decoration: none; }
 nav a.on { color: var(--fg); font-weight: 700; }
@@ -50,13 +51,22 @@ footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
 .next { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-decoration: none; }
 .next .h { display: block; color: var(--fg); margin: 2px 0; }
 
-/* 글자표 */
-#table { position: fixed; right: 16px; bottom: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 6px 24px #0002; }
-#tabletoggle { display: block; border: 0; font-size: 13px; color: var(--muted); }
-#letters { display: none; grid-template-columns: repeat(8, 34px); gap: 6px 0; padding: 4px 8px 10px; text-align: center; }
-#table.open #letters { display: grid; }
-#letters div { font: 21px/1.15 var(--face); }
-#letters small { display: block; font: 10px/1.4 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
+/* 글자표. 안의 크기는 모두 em이라 #table의 글자 크기(--table)만 바꾸면 통째로 커지고 작아진다 */
+#tableshow, #table { position: fixed; right: 16px; bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  color: var(--muted); box-shadow: 0 6px 24px #0002; }
+#tableshow { padding: 7px 14px; font-size: 13px; }
+#table { display: none; font-size: var(--table, 10px); padding-bottom: 1em; }
+.tableopen #table { display: block; }
+.tableopen #tableshow { display: none; }
+#table .bar { display: flex; align-items: center; gap: 8px; padding: 7px 8px 8px; font-size: 13px; }
+#table .bar span { flex: 1; }
+#table .bar button { display: grid; place-items: center; width: 32px; height: 28px; padding: 0; color: var(--fg); font-size: 18px; line-height: 1; }
+#table .bar button:hover { background: var(--tint); }
+#table #tablesize { cursor: nwse-resize; touch-action: none; }      /* 끌 때 화면이 따라 밀리지 않게 */
+#tablesize svg { width: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#letters { display: grid; grid-template-columns: repeat(8, 3.4em); gap: .6em 0; padding: 0 1.2em; text-align: center; }
+#letters span { display: block; font: 2.1em/1.15 var(--face); color: var(--fg); }
+#letters small { display: block; font: 1em/1.4 system-ui, sans-serif; white-space: nowrap; }
 
 @media (max-width: 560px) {
   :root { --size: 20px; }
