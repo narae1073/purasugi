@@ -38,6 +38,7 @@ import jamo as J  # noqa: E402
 
 FONTS = ["", "Serif", "Hook", "Hand", "Bangul", "BangulMyeongjo"]
 e = html.escape
+LINKS = re.search(r"<!-- links -->(.*?)<!-- /links -->", (WEB / "index.html").read_text(encoding="utf-8"))[1]      # 내려받기와 GitHub. 모든 화면이 같다
 
 
 class Text:
@@ -149,7 +150,7 @@ def page(title, description, up, main, tools="", on="read"):
 <link rel="stylesheet" href="{up}read.css">
 </head>
 <body>
-<header><div class="in"><nav>{tabs(up, on)}</nav>{tools}</div></header>
+<header><div class="in"><nav>{tabs(up, on)}</nav>{tools}{LINKS}</div></header>
 <main>
 {main}
 </main>

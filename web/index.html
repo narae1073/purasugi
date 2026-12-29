@@ -36,11 +36,16 @@ const LOCAL = location.protocol === "file:";
   * { box-sizing: border-box; }
   html { scrollbar-gutter: stable; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
-  /* 읽기 화면(read.css)의 머리와 높이, 선, 메뉴 자리가 같다 */
+  /* 읽기 화면(read.css)의 머리와 높이, 선, 메뉴와 링크 자리가 같다 */
   #nav { border-bottom: 1px solid var(--line); }
   #nav div { max-width: 900px; min-height: 54px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; }
   #nav a { margin-right: 14px; color: var(--muted); text-decoration: none; }
   #nav a.on { color: var(--fg); font-weight: 700; }
+  .links { display: flex; align-items: center; gap: 12px; margin-left: auto; white-space: nowrap; }
+  #nav .links a { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--fg); text-decoration: none; }
+  #nav .links .get { padding: 5px 12px; border-radius: 8px; background: var(--fg); color: var(--bg); font-weight: 600; }
+  #nav .links a:hover { opacity: .75; }
+  #nav .links svg { width: 20px; height: 20px; fill: currentColor; }
   main { max-width: 900px; margin: 0 auto; padding: 24px 20px 48px; }
   h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
   .lead { margin: 0 0 18px; }
@@ -99,8 +104,9 @@ const LOCAL = location.protocol === "file:";
   .key.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   body.own #keyboard { display: none; }
   .guide { display: block; width: 100%; max-width: 620px; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+  @media (max-width: 560px) { #nav div { padding: 8px 14px; } .links a span { display: none; } }
+  @media (max-width: 350px) { #nav a { margin-right: 9px; } #nav .links { gap: 8px; } #nav .links .get { padding: 5px 8px; } }
   @media (max-width: 520px) {
-    #nav div { padding: 8px 14px; }
     main { padding: 16px 12px 40px; }
     .kbd { gap: 4px; }
     .key { border-radius: 6px; }
@@ -116,7 +122,7 @@ const LOCAL = location.protocol === "file:";
 </style>
 </head>
 <body>
-<nav id="nav"><div><!-- tabs --><a class="on">써보기</a><!-- /tabs --></div></nav>
+<nav id="nav"><div><!-- tabs --><a class="on">써보기</a><!-- /tabs --><!-- links --><span class="links"><a class="get" href="https://github.com/narae1073/purasugi/releases/latest">글꼴 내려받기</a><a href="https://github.com/narae1073/purasugi" aria-label="GitHub" title="GitHub 리포"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a></span><!-- /links --></div></nav>
 <main>
   <h1>풀어쓰기 써보기</h1>
   <p class="lead">풀어쓰기는 한글을 네모 칸에 모으지 않고 낱자모로 풀어 한 줄로 쓰는 방식입니다. 강아지 → <span class="demo">ㄱㅏㆁㅏㅈㅣ</span></p>
