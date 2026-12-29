@@ -14,7 +14,7 @@ if ($("font")) {
   $("larger").onclick = () => { step++; setSize(); };
   if (step) setSize();
 
-  // 모아 쓴 글이 그대로 들어 있고 글꼴만 바꾸는 것이라, 원래 글을 보이는 것도 글꼴을 되돌리는 일이다
+  // 원래 글을 보이는 것은 글꼴을 되돌리는 일이다 (낱자모가 섞인 문단은 read.css가 모아 쓴 글로 바꿔 보인다)
   document.querySelector("article").onclick = (e) => {
     const p = e.target.closest(".t");
     if (p && getSelection().isCollapsed) p.classList.toggle("flip");         // 글을 끌어 고르는 중이면 바꾸지 않는다

@@ -10,6 +10,7 @@
   - 받침 ㅇ(ng)은 위에 꼬리가 달린 글자 ㆁ로 쓴다 (강 → ㄱㅏㆁ). 옛이응 자리(U+3181)를 쓴다
   - 쌍자음·겹받침·이중모음은 푼다 (ㄲ → ㄱㄱ, ㄺ → ㄹㄱ, ㅘ → ㅗㅏ)
 """
+import re
 
 # (자모, 글리프 이름용 로마자)
 CONSONANTS = [
@@ -100,3 +101,61 @@ def decompose(cp: int) -> list[str]:
     if cp in UPPERCASE:
         return ATOMS[UPPERCASE[cp]]
     return ATOMS[chr(cp)]  # 낱자모로 직접 쓴 ㅇ은 y
+
+
+# ---------- 되모으기 (보통 글씨로 보여 줄 때) ----------
+# 풀면 사라지는 음절 경계는 어림한다: 모음 앞의 자음 하나는 다음 음절의 첫소리로 본다 (걸음도 '거름'이 된다).
+# 겹친 자음은 ㅅㅅ이면 받침(있어), y 앞이면 갈라서(학교), 나머지는 된소리로 본다(아까).
+# 어떻게 모으든 다시 풀면 처음과 같은 글자들이 된다.
+_L_OF = {"".join(initial_atoms(l)): l for l in _L}                # '' → ㅇ (소리 없는 첫소리)
+_V_OF = {"".join(v): k for k, v in ATOMS.items() if k in _V}
+_T_OF = {"".join(ATOMS[t]) if t != "ㅇ" else "ㆁ": t for t in _T[1:]}
+_LETTER = {**{chr(cp): c for cp, c in UPPERCASE.items()}, **{chr(cp): chr(cp) for cp in COMPAT_JAMO}}
+_VOWEL = re.compile("|".join(sorted(_V_OF, key=len, reverse=True)))
+_RUN = re.compile("[가-힣%s]+" % "".join(_LETTER))
+
+
+def _split(cluster: str, y: bool):
+    """두 모음 사이의 자음들 → (앞 음절의 받침, 뒤 음절의 첫소리)"""
+    if cluster[-1:] in ("", "ㆁ") or cluster == "ㅅㅅ" and not y:
+        return cluster, ""
+    n = 2 if cluster[-2:] in ("ㄱㄱ", "ㄷㄷ", "ㅂㅂ", "ㅅㅅ", "ㅈㅈ") and not y else 1
+    return cluster[:-n], cluster[-n:]
+
+
+def _regroup(run: str) -> str:
+    letters = "".join(_LETTER.get(c, c) for c in run)  # 음절로 모을 수 없으면 이대로 둔다
+    out, i = [], 0                                    # out: [첫소리, 가운뎃소리, 받침을 푼 것]
+    while i < len(run):
+        if run[i] not in _LETTER:                     # 이미 모여 있는 음절
+            s = ord(run[i]) - 0xAC00
+            out.append([_L[s // 588], _V[s % 588 // 28], "".join(final_atoms(_T[s % 28])) if s % 28 else ""])
+            i += 1
+            continue
+        j = i
+        while j < len(run) and run[j] in _LETTER:
+            j += 1
+        text, i = "".join(a for c in run[i:j] for a in ATOMS[_LETTER[c]]), j
+        found = list(_VOWEL.finditer(text))
+        ends = [0] + [m.end() for m in found]
+        for k, m in enumerate(found):                 # 모음마다: 그 앞의 자음들을 앞 음절과 나눈다
+            cluster = text[ends[k]:m.start()]
+            tail, onset = _split(cluster, m[0][0] == "ㅇ")
+            if not out:                               # 낱말 첫머리에는 앞 음절이 없다
+                tail, onset = "", cluster
+            if tail:
+                out[-1][2] += tail
+            out.append([_L_OF.get(onset), _V_OF[m[0]], ""])
+        rest = text[ends[-1]:]
+        if rest:
+            if not out:
+                return letters                        # 모음 없이 자음으로 시작한다
+            out[-1][2] += rest
+    if any(l is None or t and t not in _T_OF for l, _, t in out):
+        return letters
+    return "".join(chr(0xAC00 + _L.index(l) * 588 + _V.index(v) * 28 + (_T.index(_T_OF[t]) if t else 0)) for l, v, t in out)
+
+
+def compose(text: str) -> str:
+    """낱자모로 쓴 낱말을 음절로 모은다. 이미 모아 쓴 글은 그대로 둔다 ('ﾵㅜ원' → '수원', 'ㅕ' → '여')."""
+    return _RUN.sub(lambda m: _regroup(m[0]) if any(c in _LETTER for c in m[0]) else m[0], text)

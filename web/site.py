@@ -15,6 +15,7 @@ GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae107
               문단 안에서 줄을 바꾸면 그대로 바뀐다 (시).
 
               * * *               ← 장면이 바뀌는 자리
+              대문자를 쓰고 싶으면 그 낱말만 낱자모로 쓴다 (ﾵㅜ원). 「원래 글」에서는 다시 모아 보인다.
 
 개발 노트는 web/note.md 한 파일이다. # 제목, ## 작은 제목, 문단(빈 줄로 나눔)에 그림 세 가지를 쓴다.
   == 고딕 동틀 녘               그 폰트로 쓴 한 줄
@@ -47,23 +48,32 @@ class Text:
         if head:
             info = {k: v.strip() for k, v in (line.split(":", 1) for line in head[0].strip().split("\n"))}
             body = body[head.end():]
-        if not re.search("[가-힣]", body):
+        if not re.search("[가-힣]", J.compose(body)):
             raise SystemExit(f"{path}: 글이 비어 있다")
         self.title = info.get("제목") or self.slug.replace("-", " ")
+        self.plain = J.compose(self.title)                    # 낱자모로 쓴 제목을 보통 글씨로 보일 때
         self.author, self.source = info.get("지은이", ""), info.get("출처", "")
         self.paragraphs = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
         self.url = quote(self.slug) + "/"
 
     def length(self):
-        n = len(re.sub(r"\s", "", "".join(self.paragraphs)))
+        n = len(re.sub(r"\s", "", J.compose("\n".join(self.paragraphs))))
         return f"{n:,}자" if n < 1000 else f"{round(n, -2):,}자"
 
     def first_line(self):
-        return next(p for p in self.paragraphs if re.search("[가-힣]", p)).split("\n")[0][:80]
+        return next(p for p in self.paragraphs if re.search("[가-힣]", J.compose(p))).split("\n")[0][:80]
 
     def body(self):
-        return "\n".join('<p class="break">＊</p>' if re.fullmatch(r"[*＊\s]+", p) else f'<p class="t">{e(p).replace(chr(10), "<br>")}</p>'
-                         for p in self.paragraphs)
+        """모아 쓴 문단은 그대로 넣고 글꼴로 풀어 보인다. 낱자모가 섞인 문단은 보통 글씨로 보일 글을 따로 넣는다"""
+        lines, out = (lambda p: e(p).replace("\n", "<br>")), []
+        for p in self.paragraphs:
+            if re.fullmatch(r"[*＊\s]+", p):
+                out.append('<p class="break">＊</p>')
+            elif (plain := J.compose(p)) == p:
+                out.append(f'<p class="t">{lines(p)}</p>')
+            else:
+                out.append(f'<p class="t"><span class="letters">{lines(p)}</span><span class="plain">{lines(plain)}</span></p>')
+        return "\n".join(out)
 
 
 FACES = {"고딕": "S", "세리프": "R", "갈고리": "K", "손글씨": "H", "방울": "B", "방울명조": "M"}     # read.css의 글꼴 이름
@@ -157,10 +167,10 @@ TOOLS = """<div class="tools"><select id="font" title="글꼴"><option value="M"
 def text_page(text, following):
     source = f'<a href="{e(text.source)}">출처</a>' if text.source.startswith("http") else e(text.source)
     onward = (f'<a class="next" href="../{following.url}"><small>다음 글</small><span class="h">{e(following.title)}</span>'
-              f'<small>{e(following.title)}</small></a>' if following else "")
-    return page(f"{text.title} — 풀어쓰기로 읽기", f"{text.author} {text.title}. {text.first_line()}".strip(), "../../", f"""<article>
+              f'<small>{e(following.plain)}</small></a>' if following else "")
+    return page(f"{text.plain} — 풀어쓰기로 읽기", f"{text.author} {text.plain}. {J.compose(text.first_line())}".strip(), "../../", f"""<article>
 <h1>{e(text.title)}</h1>
-<p class="by">{" · ".join(x for x in (e(text.title), e(text.author), text.length()) if x)}</p>
+<p class="by">{" · ".join(x for x in (e(text.plain), e(text.author), text.length()) if x)}</p>
 <p class="hint">문단을 누르면 원래 글이 보입니다.</p>
 {text.body()}
 </article>
@@ -171,7 +181,7 @@ def text_page(text, following):
 
 
 def list_page(texts):
-    rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{e(t.title)}</span><span class="o">{e(t.title)}</span>
+    rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{e(t.title)}</span><span class="o">{e(t.plain)}</span>
 <span class="l">{e(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}</span></a>"""
                      for t in texts)
     return page("풀어쓰기로 읽기", "한글을 낱자모로 풀어 한 줄로 쓴 글을 읽어 보는 곳", "../",
