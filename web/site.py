@@ -20,7 +20,7 @@ GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae107
   == 고딕 동틀 녘               그 폰트로 쓴 한 줄
   :: 방울 ㅏ ㅓ^ 이_를          글자마다 크게, 밑에 보통 글자. ^는 대문자, _는 빈칸
   !! keyboard.png 설명          images/ 의 그림
-문단 안에서 {ㅓㅣ}처럼 묶으면 그 글자만 방울로 보인다.
+문단 안에서 {ㅓㅣ}처럼 묶으면 그 글자만 방울로 보이고, [글](https://…)은 링크가 된다.
 """
 import html
 import re
@@ -107,6 +107,7 @@ def note_page(source):
             out.append(f'<img src="../{name}" alt="{e(alt)}">')
         else:
             text = re.sub(r"\{([^}]+)\}", lambda m: f'<span class="b">{letters_of(m[1])}</span>', e(b).replace("\n", "<br>"))
+            text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', text)
             out.append(f"<p>{text}</p>")
     return page(f"{title} — 풀어쓰기", "풀어쓰기 폰트 방울을 만들며 적은 글", "../", '<article class="note">\n' + "\n".join(out) + "\n</article>", on="note"), images
 
