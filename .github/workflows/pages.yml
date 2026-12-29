@@ -33,7 +33,7 @@ jobs:
           .venv/bin/pip install -q -r requirements.txt
           .venv/bin/python font/build.py
           .venv/bin/python font/check.py
-          web/site.sh site
+          python3 web/site.py site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

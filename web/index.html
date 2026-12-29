@@ -8,10 +8,10 @@
 <meta property="og:title" content="풀어쓰기 써보기">
 <meta property="og:description" content="한글을 낱자모로 풀어 한 줄로 쓰는 풀어쓰기를 직접 써 보는 곳">
 <meta property="og:image" content="https://narae1073.github.io/purasugi/bangul-guide.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f7a72'/%3E%3Cpath d='M16 4v9' stroke='white' stroke-width='3.4'/%3E%3Ccircle cx='16' cy='19.5' r='6.8' fill='none' stroke='white' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg">
 <script src="purasugi-data.js"></script>
 <script>
-// 내 컴퓨터에서 파일로 열면(LOCAL) 빌드한 otf를, 공개한 사이트(site.sh가 만든다)에서는 가벼운 woff2를 읽는다.
+// 내 컴퓨터에서 파일로 열면(LOCAL) 빌드한 otf를, 공개한 사이트(site.py가 만든다)에서는 가벼운 woff2를 읽는다.
 // 브라우저는 한번 읽은 폰트를 켜져 있는 동안 주소로 기억해 두어서, 폰트를 새로 빌드하고 페이지를 다시 열어도
 // 옛 글꼴을 보여 준다. 그래서 LOCAL에서는 주소 끝에 다른 값을 붙여 늘 지금 파일을 읽게 한다. (쓰는 글꼴만 내려받는다)
 const LOCAL = location.protocol === "file:";
@@ -35,6 +35,9 @@ const LOCAL = location.protocol === "file:";
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  #nav { max-width: 900px; margin: 0 auto; padding: 16px 20px 0; }
+  #nav a { margin-right: 14px; color: var(--muted); text-decoration: none; }
+  #nav a.on { color: var(--fg); font-weight: 700; }
   main { max-width: 900px; margin: 0 auto; padding: 24px 20px 48px; }
   h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
   .lead { margin: 0 0 18px; }
@@ -94,6 +97,7 @@ const LOCAL = location.protocol === "file:";
   body.own #keyboard { display: none; }
   .guide { display: block; width: 100%; max-width: 620px; height: auto; border: 1px solid var(--line); border-radius: 10px; }
   @media (max-width: 520px) {
+    #nav { padding: 12px 12px 0; }
     main { padding: 16px 12px 40px; }
     .kbd { gap: 4px; }
     .key { border-radius: 6px; }
@@ -109,6 +113,9 @@ const LOCAL = location.protocol === "file:";
 </style>
 </head>
 <body>
+<nav id="nav"><a class="on">써보기</a>
+  <a href="read/" data-read>읽기</a>
+</nav>
 <main>
   <h1>풀어쓰기 써보기</h1>
   <p class="lead">풀어쓰기는 한글을 네모 칸에 모으지 않고 낱자모로 풀어 한 줄로 쓰는 방식입니다. 강아지 → <span class="demo">ㄱㅏㆁㅏㅈㅣ</span></p>
@@ -439,6 +446,7 @@ document.getElementById("convert").onclick = () => {
 // 글꼴 설정을 화면에 반영. 새로고침하면 브라우저가 선택값은 기억해 두지만
 // change 이벤트는 다시 일어나지 않으므로, 페이지를 열 때도 한 번 적용한다.
 const styleSel = document.getElementById("style");
+if (LOCAL) document.getElementById("nav").hidden = true;    // 읽기 화면은 site.py가 만드는 사이트에만 있다
 if (!LOCAL) { styleSel.querySelector('[value="serifedit"]').remove(); document.getElementById("diag").hidden = true; }
 function applyOptions() {
   document.body.classList.toggle("serif", styleSel.value === "serif");

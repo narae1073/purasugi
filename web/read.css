@@ -1,0 +1,69 @@
+/* 읽기: 글 목록과 글 화면 (site.py가 만든다) */
+@font-face { font-family: "B"; src: url("PurasugiBangulProto.woff2") format("woff2"); }
+@font-face { font-family: "M"; src: url("PurasugiBangulMyeongjoProto.woff2") format("woff2"); }
+/* 원래 글을 보일 일반 글꼴. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않는다 */
+@font-face { font-family: "Plain"; src: local("Noto Serif CJK KR"), local("NotoSerifCJKkr-Regular"), local("Noto Serif KR"),
+  local("AppleMyungjo"), local("Batang"), local("Noto Sans CJK KR"), local("Noto Sans KR"), local("Apple SD Gothic Neo"), local("Malgun Gothic"); }
+:root { --bg: #f7f6f3; --fg: #1d1d1b; --soft: #55534d; --muted: #77756f; --line: #dddbd4; --panel: #fff; --tint: #ebe9e2; --accent: #0f7a72;
+  --face: "M"; --size: 23px; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18181a; --fg: #ecebe8; --soft: #bdbbb4; --muted: #9a988f; --line: #34343a; --panel: #222226; --tint: #26262b; --accent: #5cc4ba; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere; }      /* 줄은 띄어쓰기에서만 바꾼다. 낱말이 끊기면 읽기 어렵다 */
+a { color: inherit; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.in { max-width: 760px; min-height: 54px; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+nav { flex: 1; white-space: nowrap; }
+nav a { margin-right: 14px; color: var(--muted); text-decoration: none; }
+nav a.on { color: var(--fg); font-weight: 700; }
+.tools { display: flex; gap: 6px; }
+button, select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); cursor: pointer; }
+button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+main { max-width: 760px; margin: 0 auto; padding: 30px 20px 90px; }
+.h { font: 28px/1.25 "M"; }
+
+/* 목록 */
+.lead { margin: 0 0 18px; color: var(--muted); }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0 -14px; padding: 18px 14px;
+  border-top: 1px solid var(--line); text-decoration: none; }
+.row:last-of-type { border-bottom: 1px solid var(--line); }
+.row:hover { background: var(--tint); }
+.row .o { align-self: center; text-align: right; font-size: 14px; color: var(--muted); }
+.row .l { grid-column: 1 / -1; font: 18px/1.5 "M"; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .m { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.row b { color: var(--accent); font-weight: 600; }
+
+/* 글 */
+article { padding-top: 14px; font: var(--size)/1.75 var(--face); }
+h1 { margin: 0 0 .2em; font: 500 1.75em/1.3 var(--face); }
+.by, .hint { margin: 0 0 1em; font: 14px/1.5 system-ui, sans-serif; color: var(--muted); }
+.hint { margin-bottom: 1.8em; }
+.t { margin: 0 -.5em 1em; padding: .15em .5em; border-radius: 8px; cursor: pointer; }
+.break { margin: 1.4em 0; text-align: center; font: 16px system-ui, sans-serif; color: var(--muted); }
+@media (hover: hover) { .t:hover { background: var(--tint); } }
+.t.flip, .orig .t { font-family: "Plain", serif; font-size: .86em; line-height: 2.03; }
+.t.flip { background: var(--tint); }
+.orig .t.flip { font-family: var(--face); font-size: 1em; line-height: 1.75; }     /* 모두 원래 글일 때 누르면 거꾸로 풀어 보인다 */
+footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
+.next { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-decoration: none; }
+.next .h { display: block; color: var(--fg); margin: 2px 0; }
+
+/* 글자표 */
+#table { position: fixed; right: 16px; bottom: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 6px 24px #0002; }
+#tabletoggle { display: block; border: 0; font-size: 13px; color: var(--muted); }
+#letters { display: none; grid-template-columns: repeat(8, 34px); gap: 6px 0; padding: 4px 8px 10px; text-align: center; }
+#table.open #letters { display: grid; }
+#letters div { font: 21px/1.15 var(--face); }
+#letters small { display: block; font: 10px/1.4 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 560px) {
+  :root { --size: 20px; }
+  header { position: static; }
+  .in { padding: 8px 14px; }
+  nav { flex-basis: 100%; }
+  main { padding: 20px 14px 80px; }
+  .h { font-size: 25px; }
+  .row .l { font-size: 17px; }
+}

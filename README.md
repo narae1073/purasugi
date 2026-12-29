@@ -66,7 +66,7 @@
 
 **리눅스(fcitx5)**: 빌드 환경을 갖춘 뒤(아래) `keyboard/install.sh`를 실행하고, 입력기 설정에서 **Purasugi (풀어쓰기)**를 더합니다.
 
-**웹**: [풀어쓰기 써보기](https://narae1073.github.io/purasugi/)에서 설치하지 않고 바로 쳐 볼 수 있습니다. 평소 쓰던 자판으로 쳐도 풀어서 보여 줍니다.
+**웹**: [풀어쓰기 써보기](https://narae1073.github.io/purasugi/)에서 설치하지 않고 바로 쳐 볼 수 있습니다. 평소 쓰던 자판으로 쳐도 풀어서 보여 줍니다. 풀어쓴 글을 읽어 보는 [읽기](https://narae1073.github.io/purasugi/read/)도 있습니다.
 
 ## 직접 빌드하기
 
@@ -84,6 +84,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | 적는 법 | `font/jamo.py` |
 | 글자 모양 | `font/*_glyphs.py`, `font/*.ufo` (UFO에 그린 글자가 먼저 쓰입니다) |
 | 글자 사이 간격 | `font/spacing.py` |
+| 사이트에서 읽을 글 | `web/texts/` (글 하나에 파일 하나. 쓰는 법은 `web/site.py` 맨 위) |
 | 자판 배열 | `keyboard/layout.py` (윈도우용은 `keyboard/windows/build.ps1`로 다시 컴파일) |
 
 자세한 설명은 파일마다 맨 위에 있습니다.

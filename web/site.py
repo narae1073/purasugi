@@ -1,0 +1,136 @@
+"""공개할 사이트를 한 폴더에 만든다. 폰트를 빌드한 뒤 실행한다 (woff2_compress 필요).
+
+    python3 web/site.py 폴더
+    python3 -m http.server -d 폴더        # 브라우저에서 localhost:8000 으로 보기
+
+GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae1073.github.io/purasugi/ 를 만든다.
+
+읽을 글은 web/texts/ 에 파일 하나씩 넣는다. 목록, 글자 수, 다음 글 링크는 저절로 만들어진다.
+  파일 이름   02-동백꽃.md        앞의 숫자가 목록 순서, 나머지가 주소(read/동백꽃/)가 된다
+  내용        제목: 동백꽃
+              지은이: 김유정
+              출처: https://…     (없어도 된다)
+
+              첫 문단. 문단은 빈 줄로 나눈다.
+              문단 안에서 줄을 바꾸면 그대로 바뀐다 (시).
+
+              * * *               ← 장면이 바뀌는 자리
+"""
+import html
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+WEB = Path(__file__).resolve().parent
+ROOT = WEB.parent
+FONTS = ["", "Serif", "Hook", "Hand", "Bangul", "BangulMyeongjo"]
+e = html.escape
+
+
+class Text:
+    def __init__(self, path):
+        self.slug = re.sub(r"^\d+-", "", path.stem)
+        head, _, body = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip().partition("\n\n")
+        info = dict(re.split(r":\s*", line, maxsplit=1) for line in head.split("\n") if ":" in line)
+        if "제목" not in info or not body.strip():
+            raise SystemExit(f"{path}: 첫머리에 「제목: …」을 쓰고, 한 줄 띄운 뒤 글을 쓴다")
+        self.title, self.author, self.source = info["제목"], info.get("지은이", ""), info.get("출처", "")
+        self.paragraphs = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+        self.url = quote(self.slug) + "/"
+
+    def length(self):
+        n = len(re.sub(r"\s", "", "".join(self.paragraphs)))
+        return f"{n:,}자" if n < 1000 else f"{round(n, -2):,}자"
+
+    def first_line(self):
+        return next(p for p in self.paragraphs if re.search("[가-힣]", p)).split("\n")[0][:80]
+
+    def body(self):
+        return "\n".join('<p class="break">＊</p>' if re.fullmatch(r"[*＊\s]+", p) else f'<p class="t">{e(p).replace(chr(10), "<br>")}</p>'
+                         for p in self.paragraphs)
+
+
+def page(title, description, up, main, tools=""):
+    """up = 사이트 첫 화면까지의 상대 주소"""
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<link rel="preload" href="{up}PurasugiBangulMyeongjoProto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{up}icon.svg">
+<link rel="stylesheet" href="{up}read.css">
+</head>
+<body>
+<header><div class="in"><nav><a href="{up}">써보기</a><a href="{up}read/" class="on">읽기</a></nav>{tools}</div></header>
+<main>
+{main}
+</main>
+<script src="{up}read.js"></script>
+</body>
+</html>
+"""
+
+
+TOOLS = """<div class="tools"><select id="font" title="글꼴"><option value="M">방울 명조</option><option value="B">방울</option></select>
+<button id="smaller" title="글자 작게">가−</button><button id="larger" title="글자 크게">가+</button><button id="orig">원래 글</button></div>"""
+
+
+def text_page(text, following):
+    source = f'<a href="{e(text.source)}">출처</a>' if text.source.startswith("http") else e(text.source)
+    onward = (f'<a class="next" href="../{following.url}"><small>다음 글</small><span class="h">{e(following.title)}</span>'
+              f'<small>{e(following.title)}</small></a>' if following else "")
+    return page(f"{text.title} — 풀어쓰기로 읽기", f"{text.author} {text.title}. {text.first_line()}".strip(), "../../", f"""<article>
+<h1>{e(text.title)}</h1>
+<p class="by">{" · ".join(x for x in (e(text.title), e(text.author), text.length()) if x)}</p>
+<p class="hint">문단을 누르면 원래 글이 보입니다.</p>
+{text.body()}
+</article>
+<footer>{onward}<p><a href="../">목록으로</a>{" · " + source if source else ""}</p></footer>
+<aside id="table"><button id="tabletoggle">글자표</button><div id="letters"></div></aside>""", TOOLS)
+
+
+def list_page(texts):
+    rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{e(t.title)}</span><span class="o">{e(t.title)}</span>
+<span class="l">{e(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}{" · <b>처음이면 이 글부터</b>" if i == 0 else ""}</span></a>"""
+                     for i, t in enumerate(texts))
+    return page("풀어쓰기로 읽기", "한글을 낱자모로 풀어 한 줄로 쓴 글을 읽어 보는 곳", "../",
+                f'<p class="lead">풀어쓰기로 읽는 글입니다. 막히면 문단을 눌러 원래 글을 볼 수 있습니다.</p>\n{rows}')
+
+
+def main(out):
+    out.mkdir(parents=True, exist_ok=True)
+    texts = [Text(p) for p in sorted((WEB / "texts").glob("*.md"))]
+    index = (WEB / "index.html").read_text().replace("../images/", "")
+    if not texts:
+        index = re.sub(r"\n.*data-read.*", "", index)           # 읽을 글이 없으면 읽기 탭도 없다
+    (out / "index.html").write_text(index)
+    for f in (WEB / "purasugi-data.js", WEB / "read.css", WEB / "read.js", WEB / "icon.svg", ROOT / "images" / "bangul-guide.png",
+              ROOT / "OFL.txt", ROOT / "licenses" / "NotoCJK-OFL.txt"):
+        shutil.copy(f, out)
+    if texts:
+        (out / "read").mkdir(exist_ok=True)
+        (out / "read" / "index.html").write_text(list_page(texts))
+    for text, following in zip(texts, [*texts[1:], None]):
+        (out / "read" / text.slug).mkdir(exist_ok=True)
+        (out / "read" / text.slug / "index.html").write_text(text_page(text, following))
+    jobs = []
+    for n in FONTS:
+        otf = Path(shutil.copy(ROOT / "build" / f"Purasugi{n}Proto.otf", out))
+        jobs.append((otf, subprocess.Popen(["woff2_compress", otf], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
+    for otf, job in jobs:
+        if job.wait():
+            raise SystemExit(f"woff2로 바꾸지 못함: {otf.name}")
+        otf.unlink()
+    print(f"wrote {out} (글 {len(texts)}편)")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))
