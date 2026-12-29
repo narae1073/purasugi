@@ -34,8 +34,6 @@ import placeholder_glyphs
 import serif_glyphs
 import hook_glyphs
 import hand_glyphs
-import script_glyphs
-import cursive_glyphs
 import bangul_glyphs
 import myeongjo_glyphs
 import spacing
@@ -78,14 +76,6 @@ STYLES = {
     "hand": Style("Purasugi Hand Proto", "PurasugiHandProto-Regular", ROOT / "font" / "PurasugiHand.ufo",
                   hand_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
                   latin_slant=hand_glyphs.SLANT),
-    # 흘림체: 손글씨 펜으로 글자끼리 이어 씀. 모음은 고리로 이어짐
-    "script": Style("Purasugi Script Proto", "PurasugiScriptProto-Regular", ROOT / "font" / "PurasugiScript.ufo",
-                    script_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
-                    latin_slant=script_glyphs.SLANT),
-    # 영어 필기체 모양: 둥근 자음, 위로 솟는 고리(ㅏㅓㅣㅐㅔ)·아래로 내려가는 고리(ㅜ)·e 고리(ㅗ)
-    "cursive": Style("Purasugi Cursive Proto", "PurasugiCursiveProto-Regular", ROOT / "font" / "PurasugiCursive.ufo",
-                     cursive_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR"),
-                     latin_slant=cursive_glyphs.SLANT),
     # 방울: 둥글린 자음(ㅁ은 손으로 쓴 멤 모양) + 손으로 쓴 풀어쓰기 모음
     "bangul": Style("Purasugi Bangul Proto", "PurasugiBangulProto-Regular", ROOT / "font" / "PurasugiBangul.ufo",
                     bangul_glyphs, (NOTO / "NotoSansCJK-Regular.ttc", "Noto Sans CJK KR")),
@@ -329,7 +319,7 @@ def build(style: Style, gsub=None):
     for g, w in widths.items():
         bounds = cs[g].calcBounds(None)
         font["hmtx"].metrics[g] = (w, round(bounds[0]) if bounds else 0)
-    # 윈도우는 usWinAscent/Descent 밖을 잘라 그린다 → 실제 글리프 높이에 맞춘다 (필기체 고리가 아래로 깊음)
+    # 윈도우는 usWinAscent/Descent 밖을 잘라 그린다 → 실제 글리프 높이에 맞춘다
     ys = [b for g in widths if (b := cs[g].calcBounds(None))]
     font["OS/2"].usWinAscent = max(1000, round(max(b[3] for b in ys)))
     font["OS/2"].usWinDescent = max(300, round(-min(b[1] for b in ys)))

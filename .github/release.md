@@ -8,7 +8,7 @@
 |---|---|
 | `PurasugiBangulProto.otf` | **방울** (고딕). 처음이면 이것부터 |
 | `PurasugiBangulMyeongjoProto.otf` | **방울 명조** (세리프) |
-| `purasugi-fonts-*.zip` | 위의 둘과 고딕, 세리프, 갈고리, 손글씨, 흘림체, 필기체까지 여덟 가지. 라이선스 글도 들어 있다 |
+| `purasugi-fonts-*.zip` | 위의 둘과 고딕, 세리프, 갈고리, 손글씨까지 여섯 가지. 라이선스 글도 들어 있다 |
 | `purasugi-keyboard-windows.zip` | 윈도우용 풀어쓰기 자판. 낱자모와 대문자를 직접 치고 싶을 때만 받는다. 평소 한글 입력기로 쳐도 풀어쓰기로 보인다 |
 
 설치한 뒤 글꼴 목록에서 이름이 `Purasugi`로 시작하는 것을 고른다.
