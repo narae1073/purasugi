@@ -20,6 +20,7 @@ GitHub에 올리면 .github/workflows/pages.yml이 이것으로 https://narae107
   == 고딕 동틀 녘               그 폰트로 쓴 한 줄
   :: 방울 ㅏ ㅓ^ 이_를          글자마다 크게, 밑에 보통 글자. ^는 대문자, _는 빈칸
   !! keyboard.png 설명          images/ 의 그림
+문단 안에서 {ㅓㅣ}처럼 묶으면 그 글자만 방울로 보인다.
 """
 import html
 import re
@@ -64,6 +65,11 @@ class Text:
 FACES = {"고딕": "S", "세리프": "R", "갈고리": "K", "손글씨": "H", "방울": "B", "방울명조": "M"}     # read.css의 글꼴 이름
 
 
+def letters_of(text):
+    """낱자모로 풀어 넣는다. 모아 쓴 글이면 폰트가 첫 글자를 대문자로 바꾼다"""
+    return "".join("".join(J.decompose(ord(c))) if ord(c) in J.SYLLABLES else c for c in text)
+
+
 def figure(lines):
     """개발 노트의 그림 줄들 (== 와 ::). 이어진 줄은 한 상자에 담는다"""
     out = []
@@ -76,8 +82,7 @@ def figure(lines):
         items = []
         for token in rest.split():
             plain = token.rstrip("^").replace("_", " ")
-            # 낱자모로 풀어 넣는다. 모아 쓴 글이면 폰트가 첫 글자를 대문자로 바꾼다
-            letters = "".join("".join(J.decompose(ord(c))) if ord(c) in J.SYLLABLES else c for c in plain)
+            letters = letters_of(plain)
             if token.endswith("^"):
                 letters = "".join(J.UPPER_OF[c] for c in letters)
             items.append(f'<span class="item"><span {style}>{e(letters)}</span><small>{e(plain)}</small></span>')
@@ -101,7 +106,8 @@ def note_page(source):
             images.append(name)
             out.append(f'<img src="../{name}" alt="{e(alt)}">')
         else:
-            out.append(f"<p>{e(b).replace(chr(10), '<br>')}</p>")
+            text = re.sub(r"\{([^}]+)\}", lambda m: f'<span class="b">{letters_of(m[1])}</span>', e(b).replace("\n", "<br>"))
+            out.append(f"<p>{text}</p>")
     return page(f"{title} — 풀어쓰기", "풀어쓰기 폰트 방울을 만들며 적은 글", "../", '<article class="note">\n' + "\n".join(out) + "\n</article>", on="note"), images
 
 
