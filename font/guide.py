@@ -1,20 +1,20 @@
-"""방울 글꼴을 처음 보는 사람을 위한 안내 그림.
+"""README에 넣는 그림: 방울을 처음 보는 사람을 위한 안내(bangul-guide.png)와 글꼴마다의 미리보기(preview-*.png).
 
-    .venv/bin/python font/guide.py images/bangul-guide.png
+    .venv/bin/python font/guide.py
 
 글자는 모두 윤곽으로 그려 넣으므로, 글자 모양을 고치면 빌드한 뒤 다시 실행하면 된다.
 """
 import subprocess
-import sys
-from pathlib import Path
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTCollection
 
 import jamo as J
-from build import NOTO, STYLES
+from build import NOTO, ROOT, STYLES
 
+IMAGES = ROOT / "images"
+SAMPLE = "다람쥐 헌 쳇바퀴에 타고파"
 W, PAD = 1080, 84
 INK, SOFT, LINE = "#17181c", "#8b8f98", "#dfe1e6"
 TONES = (INK, "#0f7a72")                # 보기 낱말의 음절을 번갈아 칠한다
@@ -107,8 +107,17 @@ def draw(path):
     s.save(path, 1150)
 
 
+def preview(style):
+    """글꼴 하나로 쓴 한 줄. 견주어 볼 수 있게 글자 크기와 기준선이 모두 같다. 첫 글자는 폰트가 대문자로 바꾼다"""
+    s = Sheet()
+    s.text(load(STYLES[style].out), SAMPLE, 40, 84, 62)
+    s.save(IMAGES / f"preview-{style}.png", 124)
+
+
 if __name__ == "__main__":
-    out = Path(sys.argv[1])
-    out.parent.mkdir(exist_ok=True)
-    draw(out)
-    print(f"wrote {out}")
+    IMAGES.mkdir(exist_ok=True)
+    draw(IMAGES / "bangul-guide.png")
+    for name in STYLES:
+        if name != "serifedit":                    # 손으로 고치는 중인 사본
+            preview(name)
+    print(f"wrote {IMAGES}")
