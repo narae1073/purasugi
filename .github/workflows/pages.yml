@@ -22,10 +22,26 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # 우분투 저장소가 가끔 십몇 분씩 멈춘다 → 한 번 받은 묶음을 두었다가 다시 쓴다
+      - uses: actions/cache@v6
+        with:
+          path: ~/debs
+          key: debs-24.04-noto-cjk-woff2
       - name: 라틴 글자를 빌려 올 Noto CJK와 woff2 도구 설치
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends fonts-noto-cjk woff2
+          fetch() {
+            sudo timeout -k 5 60 apt-get update -q &&
+            sudo timeout -k 5 120 apt-get install -yq --no-install-recommends --download-only \
+              -o Dir::Cache::archives="$HOME/debs" fonts-noto-cjk woff2
+          }
+          if ! ls ~/debs/*.deb; then
+            mkdir -p ~/debs/partial
+            # 멈추면 끊고, 가까운 저장소(priority:1)를 빼서 우분투 본래 저장소로 두 번 더 해 본다
+            fetch || { sudo sed -i '/priority:1/d' /etc/apt/apt-mirrors.txt; fetch; } || fetch
+            sudo rm -rf ~/debs/partial ~/debs/lock
+            sudo chown -R "$USER" ~/debs
+          fi
+          sudo apt-get install -yq --no-install-recommends ~/debs/*.deb
           sudo ln -s /usr/share/fonts/opentype/noto /usr/share/fonts/noto-cjk
       - name: 빌드와 검사
         run: |
