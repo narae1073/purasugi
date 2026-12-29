@@ -13,11 +13,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: 라틴 글자를 빌려 올 Noto CJK 설치
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends fonts-noto-cjk
-          sudo ln -s /usr/share/fonts/opentype/noto /usr/share/fonts/noto-cjk
+      - uses: actions/cache@v6
+        with:
+          path: ~/debs
+          key: debs-24.04-noto-cjk-woff2
+      - name: 라틴 글자를 빌려 올 Noto CJK와 woff2 도구 설치
+        run: .github/install-noto.sh
       - name: 빌드와 검사
         run: |
           python3 -m venv .venv
