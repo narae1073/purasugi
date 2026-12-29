@@ -122,22 +122,19 @@ def keyboard(path):
     """키마다 방울 글자를 크게, 영어 글자와 보통 낱자모를 작게. 두벌식과 다른 자리(ㆁ, ㅇ)는 색을 달리한다"""
     s, accent = Sheet(), TONES[1]
     letters = {code: j for _, code, j in layout.KEYS}
-    size, high, gap, left, top = 68, 88, 8, 46, 40
-    for r, (row, shift) in enumerate((("qwertyuiop[]\\", 0), ("asdfghjkl", 0.25), ("zxcvbnm", 0.75))):
+    size, high, gap, left, top = 90, 104, 10, 45, 40
+    for r, (row, shift) in enumerate((("qwertyuiop", 0), ("asdfghjkl", 0.25), ("zxcvbnm", 0.75))):
         for c, key in enumerate(row):
             x, y = left + (c + shift) * (size + gap), top + r * (high + gap)
             j = letters.get("Key" + key.upper())
             new = j in ("ㆁ", "ㅇ")
-            empty = key.isalpha() and not j
+            empty = not j
             s.out.append(f'<rect x="{x}" y="{y}" width="{size}" height="{high}" rx="10" fill="{"#f3f4f6" if empty else "#e6f3f1" if new else "#fff"}" '
                          f'stroke="{accent if new else LINE}" stroke-width="2"/>')
-            if not key.isalpha():
-                s.text(NEW, key, x + size / 2, y + 58, 38, INK, "middle")
-                continue
-            s.text(OLD, key, x + 10, y + 22, 17, SOFT)
+            s.text(OLD, key, x + 12, y + 26, 20, SOFT)
             if j:
-                s.text(NEW, j, x + size / 2, y + 60, 44, accent if new else INK, "middle")
-                s.text(OLD, j, x + size - 9, y + high - 9, 15, SOFT, "end")
+                s.text(NEW, j, x + size / 2, y + 70, 56, accent if new else INK, "middle")
+                s.text(OLD, j, x + size - 11, y + high - 11, 18, SOFT, "end")
     y = top + 3 * (high + gap) + 24
     for x, fill, edge, note in ((left, "#e6f3f1", accent, "두벌식과 다른 자리: d는 받침 이응, i는 y 소리 이응"), (left + 560, "#f3f4f6", LINE, "비운 자리")):
         s.out.append(f'<rect x="{x}" y="{y - 15}" width="18" height="18" rx="4" fill="{fill}" stroke="{edge}" stroke-width="2"/>')
