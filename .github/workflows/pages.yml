@@ -1,0 +1,41 @@
+# main이 바뀌면 웹 글쓰기 도구를 https://narae1073.github.io/purasugi/ 에 올린다.
+# 리포의 Settings → Pages → Source가 GitHub Actions여야 한다.
+name: 웹 글쓰기 도구
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "font/**", "images/bangul-guide.png", "requirements.txt", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 라틴 글자를 빌려 올 Noto CJK와 woff2 도구 설치
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends fonts-noto-cjk woff2
+          sudo ln -s /usr/share/fonts/opentype/noto /usr/share/fonts/noto-cjk
+      - name: 빌드와 검사
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          .venv/bin/python font/build.py
+          .venv/bin/python font/check.py
+          web/site.sh site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -8,6 +8,8 @@
 
 **폰트 내려받기: [릴리스](https://github.com/narae1073/purasugi/releases/latest).** 처음이면 방울(`PurasugiBangulProto.otf`)부터 써 보세요.
 
+**설치하지 않고 써 보기: [narae1073.github.io/purasugi](https://narae1073.github.io/purasugi/)**
+
 ![방울 읽는 법](images/bangul-guide.png)
 
 ## 폰트
@@ -64,7 +66,7 @@
 
 **리눅스(fcitx5)**: 빌드 환경을 갖춘 뒤(아래) `keyboard/install.sh`를 실행하고, 입력기 설정에서 **Purasugi (풀어쓰기)**를 더합니다.
 
-**웹**: 폰트를 빌드하고 `web/index.html`을 브라우저로 열면 설치하지 않고도 쳐 볼 수 있습니다. 모아쓴 글을 풀어 주는 기능도 있습니다.
+**웹**: [풀어쓰기 써보기](https://narae1073.github.io/purasugi/)에서 설치하지 않고 바로 쳐 볼 수 있습니다. 평소 쓰던 자판으로 쳐도 풀어서 보여 줍니다.
 
 ## 직접 빌드하기
 
