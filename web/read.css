@@ -86,7 +86,8 @@ footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
 /* 글자표. 안의 크기는 모두 em이라 #table의 글자 크기(--table)만 바꾸면 통째로 커지고 작아진다 */
 #tableshow, #table { position: fixed; right: 16px; bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
   color: var(--muted); box-shadow: 0 6px 24px #0002; }
-#tableshow { padding: 7px 14px; font-size: 13px; }
+#tableshow { padding: 12px 22px; border-color: var(--accent); background: var(--accent); color: var(--bg); font-size: 18px; font-weight: 700; }
+#tableshow:hover { filter: brightness(1.12); }
 #table { display: none; font-size: var(--table, 10px); padding-bottom: 1em; }
 .tableopen #table { display: block; }
 .tableopen #tableshow { display: none; }
