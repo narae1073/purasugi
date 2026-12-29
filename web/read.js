@@ -27,8 +27,15 @@ if ($("font")) {
   const NOTE = { "ㅇ": "y", "ㆁ": "받침ㅇ" };
   for (const c of "ㅏㅓㅗㅜㅡㅣㅐㅔㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌㅍㅎㆁㅇ") {
     const d = document.createElement("div"), big = document.createElement("span"), small = document.createElement("small");
-    big.textContent = c; small.textContent = NOTE[c] || c; d.append(big, small); $("letters").append(d);
+    big.dataset.j = c; small.textContent = NOTE[c] || c; d.append(big, small); $("letters").append(d);
   }
+
+  const setCase = (upper) => {
+    for (const b of $("letters").querySelectorAll("span")) b.textContent = upper ? PURASUGI.upper[b.dataset.j] : b.dataset.j;
+    $("tablecase").classList.toggle("on", upper); $("tablecase").setAttribute("aria-pressed", upper);
+  };
+  $("tablecase").onclick = () => { const upper = !$("tablecase").classList.contains("on"); setCase(upper); keep.set("case", upper ? "upper" : "lower"); };
+  setCase(keep.get("case") === "upper");
 
   // 글자표: 넓은 화면이면 펴 두고, 숨기거나 편 것과 크기는 기억한다
   const table = $("table");
