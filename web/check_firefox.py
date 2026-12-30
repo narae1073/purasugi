@@ -22,7 +22,8 @@ const [style, text, done] = arguments; (async () => {
   const cs = getComputedStyle(ed), family = cs.fontFamily.split(",")[0];
   const faces = await document.fonts.load("30px " + family, "ㄴㄱ");
   ed.focus(); ed.readOnly = false; ed.value = text; ed.readOnly = true; ed.setSelectionRange(0, 0); $("convert").click();
-  const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:" + cs.font;
+  const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+  for (const p of ["fontFamily", "fontSize", "lineHeight", "fontFeatureSettings"]) d.style[p] = cs[p];   // ss01을 켜 두어 cs.font는 비어 있다
   d.textContent = ed.value; document.body.append(d);
   const r = document.createRange(), width = (n) => { r.setStart(d.firstChild, 0); r.setEnd(d.firstChild, n); return n ? r.getBoundingClientRect().width : 0; };
   const left = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth); let caret = 0;
@@ -31,7 +32,7 @@ const [style, text, done] = arguments; (async () => {
     await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)));
     caret = Math.max(caret, Math.abs(parseFloat($("caret").style.left) - left - width(n)));
   }
-  const kerned = width(ed.value.length); d.style.fontFeatureSettings = "'dist' 0"; const plain = width(ed.value.length); d.remove();
+  const kerned = width(ed.value.length); d.style.fontFeatureSettings = "'ss01', 'dist' 0"; const plain = width(ed.value.length); d.remove();
   return { 글꼴: family, 읽힘: faces.map((f) => f.status).join(), 폭: Math.round(kerned), "커닝 없는 폭": Math.round(plain), "커서 오차(px)": +caret.toFixed(2) };
 })().then(done, (e) => done("오류 " + e));
 """

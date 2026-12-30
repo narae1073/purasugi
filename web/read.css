@@ -8,10 +8,10 @@
 /* 원래 글과, 풀어쓰기 폰트에 없는 한자를 보일 일반 글꼴. local()은 이름으로 직접 찾으므로 시스템의 풀어쓰기 대체 규칙을 거치지 않는다 */
 @font-face { font-family: "Plain"; src: local("Noto Serif CJK KR"), local("NotoSerifCJKkr-Regular"), local("Noto Serif KR"),
   local("AppleMyungjo"), local("Batang"), local("Noto Sans CJK KR"), local("Noto Sans KR"), local("Apple SD Gothic Neo"), local("Malgun Gothic"); }
-:root { --bg: #f7f6f3; --fg: #1d1d1b; --soft: #55534d; --muted: #77756f; --line: #dddbd4; --panel: #fff; --tint: #ebe9e2; --accent: #0f7a72;
+:root { --bg: #f7f6f3; --fg: #1d1d1b; --soft: #55534d; --muted: #6b6963; --line: #dddbd4; --panel: #fff; --tint: #ebe9e2; --accent: #0f7a72;
   --face: "M", "Plain", serif; --size: 23px; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #18181a; --fg: #ecebe8; --soft: #bdbbb4; --muted: #9a988f; --line: #34343a; --panel: #222226; --tint: #26262b; --accent: #5cc4ba; }
+  :root { --bg: #18181a; --fg: #ecebe8; --soft: #bdbbb4; --muted: #a5a39a; --line: #34343a; --panel: #222226; --tint: #26262b; --accent: #5cc4ba; }
 }
 * { box-sizing: border-box; }
 html { scrollbar-gutter: stable; }        /* 긴 글과 짧은 목록 사이에서 메뉴가 옆으로 밀리지 않게 */
