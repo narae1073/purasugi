@@ -68,6 +68,8 @@ const LOCAL = location.protocol === "file:";
     border-radius: 10px; background: var(--panel); color: var(--fg);
     font: 30px/1.6 "Purasugi", system-ui, sans-serif; outline: none; }
   textarea:focus { border-color: var(--accent); }
+  /* 글의 첫 글자를 대문자로. 크로미엄은 줄이 바뀔 때마다 대문자로 만들어 버려서 파이어폭스에서만 켠다 (font/build.py의 ss01) */
+  @supports (-moz-appearance: none) { textarea { font-feature-settings: "ss01"; } }
   textarea { caret-color: transparent; }   /* 커서는 #caret으로 직접 그림 */
   body.own textarea { caret-color: var(--fg); }   /* 평소 자판으로 칠 때는 브라우저의 커서를 쓴다 */
   .edwrap { position: relative; }

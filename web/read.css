@@ -34,6 +34,10 @@ button.on { background: var(--accent); border-color: var(--accent); color: var(-
 main { max-width: 760px; margin: 0 auto; padding: 30px 20px 90px; }
 .h { font: 28px/1.25 "M", "Plain", serif; }
 
+/* 문장의 첫 낱말 (site.py의 caps). 첫 글자가 대문자가 된다. 폰트가 문장부호 뒤를 스스로 대문자로 바꾸기도 하지만,
+   크로미엄은 새 줄에서 시작하는 문장을 놓치므로 낱말마다 켠다 */
+.c, .line span { font-feature-settings: "ss01"; }
+
 /* 목록 */
 .lead { margin: 0 0 18px; color: var(--muted); }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0 -14px; padding: 18px 14px;

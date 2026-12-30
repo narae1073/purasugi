@@ -8,6 +8,7 @@
 #             (Cloudflare와 브라우저가 옛 파일을 내주지 않게). Quartz는 둘 중 하나만 바뀌어도 전체를 다시 만드는데,
 #             그 사이에 또 바뀌면 옛 CSS 이름을 기억하는 감시자가 남아 나중에 글을 고칠 때 화면이 깨진다.
 #             그래서 하나 바꿀 때마다 다 만들어지기를 기다린다 (서버의 step)
+#             문단 첫 글자를 대문자로 하는 규칙(::first-letter)은 custom.scss에 직접 써 두었다
 #   Obsidian  .obsidian/snippets/<이름>.css 에 폰트를 통째로 넣는다 (폰트를 깔지 않은 휴대폰에서도 보이게)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -78,6 +79,12 @@ publish() {   # cssclass, 파일 이름, CSS 글꼴 이름, 우리말 이름
 .markdown-source-view.mod-cm6.$class .cm-line {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+/* 문단의 첫 글자를 대문자로 (폰트의 ss01 기능). 글 전체에 켜면 옵시디언은 줄이 바뀔 때마다 대문자로 만든다.
+   편집 화면에서는 커서가 없는 줄에만 켠다 */
+.markdown-preview-view.$class :is(p, li, dd, td, th)::first-letter,
+.markdown-source-view.mod-cm6.$class .cm-line:not(.cm-active)::first-letter {
+  font-feature-settings: "ss01";
 }
 .$class .inline-title,
 .$class .metadata-container {

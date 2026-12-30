@@ -36,8 +36,10 @@ def shaping(style):
     up = J.UPPER_OF
     cases = (("aㆁ", ["hj_ng.lk"]), ("a" + up["ㆁ"], ["hj_ng.uc"]), ("a" + up["ㄱ"] + up["ㅏ"], ["hj_g.uc", "hj_a.uc"]))
     wrong += [t for t, want in cases if shape(t)[1:] != want]
-    if shape("강")[0] != "hj_g.uc":
+    if shape("강. 강")[-3] != "hj_g.uc" or shape("강", ss01=True)[0] != "hj_g.uc" or shape("“강", ss01=True)[1] != "hj_g.uc":
         wrong.append("문장 첫 글자")
+    if shape("강")[0] != "hj_g" or shape("a 강", ss01=True)[2] != "hj_g":        # 크로미엄은 새 줄의 첫 낱말을 이렇게 따로 조판한다
+        wrong.append("줄 첫 글자가 대문자")
     names = {n.nameID for n in font["name"].names if n.platformID == 3}
     wrong += [f"이름 {i}번 없음" for i in range(1, 7) if i not in names]      # 3, 4번이 없으면 윈도우가 폰트를 열지 않는다
     cmap = font.getBestCmap()

@@ -41,6 +41,19 @@ e = html.escape
 LINKS = re.search(r"<!-- links -->(.*?)<!-- /links -->", (WEB / "index.html").read_text(encoding="utf-8"))[1]      # 내려받기와 GitHub. 모든 화면이 같다
 
 
+OPEN, CLOSE = "\"'(\\[‘“「『", "\"')\\]’”」』"
+SENTENCE = re.compile(rf"(?:^|(?<=[.?!。]\s)|(?<=[.?!。][{CLOSE}]\s))[{OPEN}]?[가-힣]\S*", re.M)
+
+
+def caps(text):
+    """HTML로 바꾸면서, 문장을 시작하는 낱말을 싸서 첫 글자가 대문자로 보이게 한다 (read.css의 .c)"""
+    out, end = [], 0
+    for m in SENTENCE.finditer(text):
+        out += [e(text[end:m.start()]), f'<span class="c">{e(m[0])}</span>']
+        end = m.end()
+    return "".join(out) + e(text[end:])
+
+
 class Text:
     def __init__(self, path):
         self.slug = re.sub(r"^\d+-", "", path.stem)
@@ -66,14 +79,14 @@ class Text:
 
     def body(self):
         """모아 쓴 문단은 그대로 넣고 글꼴로 풀어 보인다. 낱자모가 섞인 문단은 보통 글씨로 보일 글을 따로 넣는다"""
-        lines, out = (lambda p: e(p).replace("\n", "<br>")), []
+        lines, out = (lambda p, html=caps: html(p).replace("\n", "<br>")), []
         for p in self.paragraphs:
             if re.fullmatch(r"[*＊\s]+", p):
                 out.append('<p class="break">＊</p>')
             elif (plain := J.compose(p)) == p:
                 out.append(f'<p class="t">{lines(p)}</p>')
             else:
-                out.append(f'<p class="t"><span class="letters">{lines(p)}</span><span class="plain">{lines(plain)}</span></p>')
+                out.append(f'<p class="t"><span class="letters">{lines(p)}</span><span class="plain">{lines(plain, e)}</span></p>')
         return "\n".join(out)
 
 
@@ -167,10 +180,10 @@ TOOLS = """<div class="tools"><select id="font" title="글꼴"><option value="M"
 
 def text_page(text, following):
     source = f'<a href="{e(text.source)}">출처</a>' if text.source.startswith("http") else e(text.source)
-    onward = (f'<a class="next" href="../{following.url}"><small>다음 글</small><span class="h">{e(following.title)}</span>'
+    onward = (f'<a class="next" href="../{following.url}"><small>다음 글</small><span class="h">{caps(following.title)}</span>'
               f'<small>{e(following.plain)}</small></a>' if following else "")
     return page(f"{text.plain} — 풀어쓰기로 읽기", f"{text.author} {text.plain}. {J.compose(text.first_line())}".strip(), "../../", f"""<article>
-<h1>{e(text.title)}</h1>
+<h1>{caps(text.title)}</h1>
 <p class="by">{" · ".join(x for x in (e(text.plain), e(text.author), text.length()) if x)}</p>
 <p class="hint">문단을 누르면 원래 글이 보입니다.</p>
 {text.body()}
@@ -182,8 +195,8 @@ def text_page(text, following):
 
 
 def list_page(texts):
-    rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{e(t.title)}</span><span class="o">{e(t.plain)}</span>
-<span class="l">{e(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}</span></a>"""
+    rows = "\n".join(f"""<a class="row" href="{t.url}"><span class="h">{caps(t.title)}</span><span class="o">{e(t.plain)}</span>
+<span class="l">{caps(t.first_line())}</span><span class="m">{" · ".join(x for x in (e(t.author), t.length()) if x)}</span></a>"""
                      for t in texts)
     return page("풀어쓰기로 읽기", "한글을 낱자모로 풀어 한 줄로 쓴 글을 읽어 보는 곳", "../",
                 f'<p class="lead">풀어쓰기로 읽는 글입니다. 막히면 문단을 눌러 원래 글을 볼 수 있습니다.</p>\n{rows}')

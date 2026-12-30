@@ -50,7 +50,7 @@ class Sheet:
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
-        hb.shape(font, buf)
+        hb.shape(font, buf, {"ss01": True})      # 글의 첫 글자는 대문자
         s = size / font.face.upem
         width = sum(p.x_advance for p in buf.glyph_positions) * s
         x -= {"start": 0, "middle": width / 2, "end": width}[anchor]

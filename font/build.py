@@ -11,7 +11,11 @@
                 기존 글(음절·첫가끝 자모)  → 소문자 (자동 대문자 대상)
                 낱자모 글: 호환 자모 ㄱ    → 소문자 고정 (쓴 그대로)
                            반각 자모 ﾡ     → 대문자
-      calt  : 자동 대문자 (기존 글에만) — 텍스트 맨 앞 / 문장부호(. ? !) + 공백 다음 첫 자모
+      calt  : 자동 대문자 (기존 글에만) — 문장부호(. ? !) + 공백 다음 첫 자모
+      ss01  : 텍스트 맨 앞 첫 자모도 대문자로. 기본은 꺼져 있다.
+                크로미엄(크롬, 엣지, 옵시디언)은 줄이 바뀌면 새 줄의 첫 낱말을 따로 떼어 다시 조판한다. 폰트는
+                그것을 글의 맨 앞과 구별할 수 없어서, 켜 두면 줄마다 첫 글자가 대문자가 된다.
+                그래서 문단의 첫 글자에만 켠다 (CSS의 ::first-letter나 첫 낱말을 싼 span)
 """
 import argparse
 import copy
@@ -247,7 +251,8 @@ def build_features(glyph_names):
         "  sub @END @CLOSE @SP @LC' by @UC;\n"
         "  sub @END @SP @OPEN @LC' by @UC;\n} AUTOCAP_SENTENCE;",
         "feature ccmp {\n  lookup PLAIN;\n} ccmp;",
-        "feature calt {\n  lookup AUTOCAP_START;\n  lookup AUTOCAP_SENTENCE;\n} calt;",
+        "feature calt {\n  lookup AUTOCAP_SENTENCE;\n} calt;",
+        "feature ss01 {\n  lookup AUTOCAP_START;\n} ss01;",
     ]
     return "\n".join(fea)
 

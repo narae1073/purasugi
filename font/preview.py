@@ -1,7 +1,7 @@
 """HarfBuzz로 텍스트를 조판해 PNG로 렌더링.
 
     .venv/bin/python font/preview.py out.png "첫 줄" "둘째 줄" ...
-    옵션:  --features -calt     (기능 켜기/끄기)
+    옵션:  --features -calt     (기능 켜기/끄기. ss01은 켜져 있다)
            --font serif              (sans | serif | serifedit | hook | hand | bangul | myeongjo | .otf 경로)
 """
 import argparse
@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--size", type=float, default=0.05, help="scale (px per font unit)")
     a = ap.parse_args()
 
-    feats = {}
+    feats = {"ss01": True}           # 한 줄이 한 문단이므로 첫 글자를 대문자로
     for f in filter(None, a.features.split(",")):
         feats[f.lstrip("-")] = not f.startswith("-")
 
