@@ -79,6 +79,7 @@ Python과 [Noto CJK](https://github.com/notofonts/noto-cjk) 폰트(`/usr/share/f
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python font/build.py                   # build/에 모든 폰트. 하나만: --style bangul
+.venv/bin/python font/spacing_tool.py            # 방울과 방울 명조의 글자 사이를 마우스로 고치는 화면
 .venv/bin/python font/check.py                   # 검사
 .venv/bin/python font/preview.py out.png "안녕하세요" --font bangul
 ```
