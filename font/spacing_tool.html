@@ -19,7 +19,11 @@
   #text { flex: 1; min-width: 260px; }
   .size { display: flex; align-items: center; gap: 8px; color: var(--soft); }
   .size input { width: 130px; padding: 0; accent-color: var(--accent); }
-  #save { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  #save { min-width: 250px; background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* 만드는 동안에는 단추가 왼쪽부터 차오른다. 다 되면 「저장됨!」을 다음에 고칠 때까지 보여 준다 */
+  #save.working { opacity: 1; color: var(--fg); background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, var(--panel)) var(--done), var(--panel) 0); }
+  #save.saved { opacity: 1; background: var(--panel); color: var(--accent); }
+  #save.failed { border-color: var(--warn); background: var(--warn); }
   #stage { display: block; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); outline: none; touch-action: none; user-select: none; }
   #stage:focus-visible { border-color: var(--accent); }
   #stage .g { cursor: ew-resize; }
@@ -33,10 +37,11 @@
   .panel b { font-size: 22px; }
   .panel .step { display: flex; gap: 6px; align-items: center; }
   .help, #list { color: var(--soft); }
-  #list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  #list { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
   #list button { padding: 4px 12px; }
-  #say { margin: 12px 0; min-height: 26px; font-weight: 600; color: var(--accent); white-space: pre-wrap; }
+  #say { margin: 0 0 10px; font-weight: 600; color: var(--accent); white-space: pre-wrap; }
   #say.bad { color: var(--warn); }
+  #say:empty { display: none; }
 </style>
 </head>
 <body>
@@ -47,11 +52,11 @@
     <input id="text" value="세상 셋 가세요 한국 친구 너머 있다" title="보고 싶은 글" spellcheck="false">
     <label class="size">크기 <input id="size" type="range" min="25" max="190" value="115"></label>
     <button id="undo" title="Ctrl+Z">되돌리기</button>
-    <button id="save">저장하고 폰트 만들기</button>
+    <button id="save" aria-live="polite"></button>
   </div>
+  <p id="say" aria-live="polite"></p>
   <div class="panel" id="panel"></div>
   <svg id="stage" tabindex="0"></svg>
-  <p id="say" aria-live="polite"></p>
   <ul id="list"></ul>
   <p class="help">글자를 잡고 좌우로 끌면 앞 글자와의 간격이 바뀝니다. 누른 다음 ← → 키로 조금씩(Shift를 누르면 크게) 옮길 수도 있습니다.
     같은 쌍은 모두 함께 바뀌고, 대문자도 키에 맞춰 같이 바뀝니다. 부딪힐 만큼 좁히면 저절로 멈춥니다.</p>
@@ -121,7 +126,19 @@ function panel() {
     const li = document.createElement("li"), b = document.createElement("button"); b.textContent = `${k}  ${saved[k] || 0} → ${changed[k]}`; b.title = "이 쌍 보기";
     b.onclick = () => { sel = { key: k, a: k[0], b: k[1] }; draw(); }; li.append(b); list.append(li);
   }
-  $("save").disabled = busy || !Object.keys(changed).length; $("undo").disabled = busy || !history.length;
+  button(Object.keys(changed).length); $("undo").disabled = busy || !history.length;
+}
+// 저장 단추. 걸리는 시간은 지난번에 걸린 시간으로 어림한다
+let job = null, result = "";            // job: 만들기를 시작한 때, result: "saved" | "failed"
+const expected = () => { try { return Number(localStorage.seconds) || 15; } catch { return 15; } };
+function button(count = Object.keys(changes()).length) {
+  const b = $("save"), sec = job === null ? 0 : (performance.now() - job) / 1000;
+  if (count && result === "saved") { result = ""; say(""); }      // 새로 고친 것까지 저장된 줄 알지 않게
+  b.className = job !== null ? "working" : count ? result : result === "saved" ? "saved" : "";
+  b.style.setProperty("--done", Math.min(sec / expected(), .97) * 100 + "%");
+  b.disabled = busy || !count;
+  b.textContent = job !== null ? (sec < expected() ? `만드는 중… ${Math.floor(sec)}초 / 약 ${expected()}초` : `거의 다 됐어요… ${Math.floor(sec)}초`)
+    : b.className === "saved" ? "저장됨! ✓" : b.className === "failed" ? "저장 안 됨. 다시 누르기" : `저장하고 폰트 만들기 (약 ${expected()}초)`;
 }
 const changes = () => Object.fromEntries([...new Set([...Object.keys(saved), ...Object.keys(nudge)])].filter((k) => (saved[k] || 0) !== (nudge[k] || 0)).map((k) => [k, nudge[k] || 0]));
 function remember() { history.push({ ...nudge }); if (history.length > 200) history.shift(); }
@@ -160,7 +177,7 @@ $("size").oninput = (e) => { SIZE = e.target.value / 1000; draw(); };
 async function load() {
   say("글자를 불러오는 중…"); busy = true;
   font = await (await fetch("/font?style=" + $("style").value)).json(); nudge = { ...font.nudge }; saved = { ...font.nudge };
-  history = []; sel = null; busy = false; say(""); await setText();
+  history = []; sel = null; busy = false; result = ""; say(""); await setText();
 }
 let shown = $("style").value;
 $("style").onchange = () => {
@@ -168,13 +185,16 @@ $("style").onchange = () => {
   shown = $("style").value; load();
 };
 $("save").onclick = async () => {
-  busy = true; say("폰트를 만들고 검사하는 중… (15초쯤 걸립니다)"); panel();
+  busy = true; job = performance.now(); result = ""; say(""); panel();
+  const tick = setInterval(() => button(), 200);
   try {
     const r = await (await fetch("/save", { method: "POST", headers: { "X-Token": "@TOKEN@" }, body: JSON.stringify({ style: $("style").value, pairs: changes() }) })).json();
     if (r.error) throw r.error;
-    saved = { ...nudge }; history = []; say("저장했습니다.  " + r.ok);
-  } catch (e) { say("저장하지 못했습니다: " + e, true); }
-  busy = false; draw();
+    const sec = Math.round((performance.now() - job) / 1000); try { localStorage.seconds = Math.max(sec, 1); } catch {}
+    saved = { ...nudge }; history = []; result = "saved";
+    say(`저장됨! ${$("style").selectedOptions[0].text} 폰트를 새로 만들었고, 부딪히는 글자도 없습니다. (${new Date().toLocaleTimeString("ko", { hour: "numeric", minute: "2-digit" })}, ${sec}초 걸림)`);
+  } catch (e) { result = "failed"; say("저장하지 못했습니다: " + e + "\n터미널에서 이 프로그램이 켜져 있는지 확인하고 다시 눌러 보세요.", true); }
+  clearInterval(tick); job = null; busy = false; draw();
 };
 load();
 </script>
